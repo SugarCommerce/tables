@@ -146,7 +146,18 @@ trait ViewsAndFilters {
         // search filter keeps them: it is how one product's orders are
         // found there, and the stylesheet gives each control a line.
         ?>
-        <div class="alignleft actions<?php echo SearchFilter::any( $this->config ) ? ' sugarcommerce-table-filters' : ''; ?>">
+        <?php
+        // A list narrowed by a search filter keeps the bar on a phone too,
+        // for the chip that says so; the stylesheet shows the chip alone
+        // when nothing else in the bar is kept there.
+        $bar_classes = array_filter(
+                [
+                        SearchFilter::any( $this->config ) ? 'sugarcommerce-table-filters' : '',
+                        [] !== SearchFilter::active( $this->config ) ? 'sugarcommerce-table-narrowed' : '',
+                ]
+        );
+        ?>
+        <div class="alignleft actions<?php echo esc_attr( [] !== $bar_classes ? ' ' . implode( ' ', $bar_classes ) : '' ); ?>">
             <?php
             // Render each filter dropdown
             foreach ( $this->config['filters'] as $key => $filter ) {
@@ -184,6 +195,11 @@ trait ViewsAndFilters {
                         esc_html__( 'Clear', 'sugarcommerce' )
                 );
             }
+
+            // What the list is narrowed to by a search filter, a chip each,
+            // in the bar with the other filters: it is one, and on a line of
+            // its own above the list it read as a stray label.
+            echo SearchFilter::chips( $this->config ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is built.
             ?>
         </div>
         <?php

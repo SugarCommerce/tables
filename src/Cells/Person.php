@@ -70,6 +70,9 @@ final class Person {
 	 *                                        from under the name -- for a list
 	 *                                        with it in a column of its own.
 	 *                                        With no name it is still shown.
+	 *     @type string          $subline     Text for the line under the name
+	 *                                        when there is no address there:
+	 *                                        "No such account", "Guest".
 	 *     @type string          $after       Escaped markup ending the name's
 	 *                                        line: tags, a word about them, a
 	 *                                        link to their other rows.
@@ -96,6 +99,18 @@ final class Person {
 			'' !== $name ? '' : ' title="' . esc_attr( $email ) . '"',
 			(string) ( $parts['after'] ?? '' )
 		);
+
+		// A second line of the cell's own when there is no address to put
+		// there: "No such account", "Guest".
+		$subline = trim( (string) ( $parts['subline'] ?? '' ) );
+
+		if ( '' !== $subline && ( '' === $email || false === ( $parts['email_line'] ?? true ) ) ) {
+			$cell .= sprintf(
+				'<span class="sugarcommerce-person-email" style="%2$s">%1$s</span>',
+				esc_html( $subline ),
+				esc_attr( self::LINE . ';color:#6b6f75;font-size:12px' )
+			);
+		}
 
 		// The address under the name, and not a second time under itself.
 		if ( '' !== $name && '' !== $email && false !== ( $parts['email_line'] ?? true ) ) {
@@ -178,18 +193,22 @@ final class Person {
 			return $avatar;
 		}
 
-		if ( '' === $email || ! function_exists( 'get_avatar' ) ) {
+		if ( ! function_exists( 'get_avatar' ) ) {
 			return '';
 		}
 
+		// Nobody's address -- a name typed for nobody, an account since
+		// deleted -- still has the outline of one, so every row of a
+		// column has the same shape and its actions line up.
 		return (string) get_avatar(
 			$email,
 			$size,
-			'',
+			'' === $email ? 'mystery' : '',
 			'',
 			[
-				'class'      => $args['class'],
-				'extra_attr' => 'style="' . esc_attr( $args['style'] ) . '"',
+				'class'         => $args['class'],
+				'extra_attr'    => 'style="' . esc_attr( $args['style'] ) . '"',
+				'force_default' => '' === $email,
 			]
 		);
 	}

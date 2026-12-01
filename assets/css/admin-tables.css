@@ -607,51 +607,50 @@ a.column-term:hover {
 	z-index: 100;
 }
 
-/* What a list is narrowed to by a search filter, above it: "Product:
-   Synthwave Stems" and a cross that takes that one off. Core's grey for a
-   quiet box and the admin colour for the cross when it is pointed at or
-   has the keyboard. */
-/* A line of its own under the status links, which core floats: beside
-   them, on a phone, the chip was squeezed to a sliver past the edge. */
+/* What a list is narrowed to by a search filter, in the bar with the
+   other filters: "Product: Synthwave Stems" and a cross that takes that one
+   off. As tall as core's selects and buttons beside it, with their corner,
+   so it reads as one more control and not a label dropped above the list. */
 .sugarcommerce-table-chips {
-	display: flex;
-	clear: both;
+	display: inline-flex;
 	flex-wrap: wrap;
 	gap: 6px;
-	margin: 8px 0 0;
-	padding-top: 4px;
+	max-width: 100%;
+	margin: 0 0 0 2px;
+	vertical-align: top;
 }
 
 .sugarcommerce-table-chip {
 	display: inline-flex;
+	box-sizing: border-box;
 	align-items: center;
 	max-width: 100%;
-	border: 1px solid var(--at-border);
-	border-radius: 999px;
+	min-height: 30px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
 	background: var(--at-bg-white);
 	color: var(--at-text-primary);
 	font-size: 13px;
-	line-height: 24px;
+	line-height: 28px;
 }
 
 .sugarcommerce-table-chip-name {
 	overflow: hidden;
-	padding: 0 4px 0 10px;
-	font-weight: 600;
+	padding: 0 2px 0 8px;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
 .sugarcommerce-table-chip-remove {
+	display: inline-flex;
 	flex: none;
-	width: 24px;
-	height: 24px;
-	margin-right: 1px;
-	border-radius: 50%;
+	align-items: center;
+	justify-content: center;
+	align-self: stretch;
+	width: 28px;
+	border-radius: 0 3px 3px 0;
 	color: var(--at-text-secondary);
-	font-size: 16px;
-	line-height: 22px;
-	text-align: center;
+	font-size: 18px;
 	text-decoration: none;
 }
 
@@ -659,6 +658,11 @@ a.column-term:hover {
 .sugarcommerce-table-chip-remove:focus {
 	background: var(--at-bg-subtle);
 	color: var(--at-accent);
+}
+
+.sugarcommerce-table-chip-remove:focus {
+	box-shadow: 0 0 0 2px var(--at-accent);
+	outline: 2px solid transparent;
 }
 
 /* Core hides the filter bar above a list under 782px. One with a search
@@ -690,4 +694,57 @@ a.column-term:hover {
 	.tablenav .actions .field-kit__combobox-input {
 		min-height: 40px;
 	}
+
+	/* A narrowed list keeps its chips on a phone, which core would hide with
+	   the rest of the bar; the other controls stay hidden as core has them,
+	   unless a searchable select keeps the whole bar. */
+	.tablenav.top .actions.sugarcommerce-table-narrowed {
+		display: block;
+		float: none;
+		width: 100%;
+		margin: 0 0 8px;
+	}
+
+	.tablenav.top .actions.sugarcommerce-table-narrowed:not(.sugarcommerce-table-filters) > :not(.sugarcommerce-table-chips) {
+		display: none;
+	}
+
+	.tablenav.top .actions.sugarcommerce-table-narrowed:not(.sugarcommerce-table-filters) > .sugarcommerce-table-chips {
+		margin-top: 0;
+	}
+
+	/* A line of their own under the buttons, as tall as the controls. */
+	.sugarcommerce-table-chips {
+		display: flex;
+		margin: 8px 0 0;
+	}
+
+	.sugarcommerce-table-chip {
+		min-height: 40px;
+		line-height: 38px;
+	}
+
+	.sugarcommerce-table-chip-remove {
+		width: 38px;
+	}
 }
+
+/* A person's cell is a column of its own beside their picture: the name,
+   the line under it and the row's actions all start at one edge, as on
+   Users, however many lines there are. The picture keeps its inline float
+   for a panel's table, which has no stylesheet; in a list it is pinned in
+   the cell's padding instead, and nothing about the actions is touched.
+   A cell or a row's header: the primary column is drawn as a <th>. */
+.wp-list-table :is(td, th):has(> .sugarcommerce-person-avatar) {
+	position: relative;
+	padding-left: 52px;
+}
+
+.wp-list-table :is(td, th) > .sugarcommerce-person-avatar {
+	position: absolute;
+	top: 9px;
+	left: 10px;
+	float: none !important;
+	margin: 0 !important;
+}
+

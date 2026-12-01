@@ -182,7 +182,8 @@ settings field names, registered once with `Sources::shared()->register()`:
 ```
 
 The value reaches `get_items` under its key like any filter's. While one is
-on, a chip above the table names it and its cross takes that one filter off;
+on, a chip in the filter bar -- after Filter and Clear, as tall as the
+controls beside it -- names it, and its cross takes that one filter off;
 the status links keep it, and `get_counts` is handed its query arguments so
 their counts are counted within it.
 

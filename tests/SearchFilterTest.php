@@ -133,8 +133,10 @@ final class SearchFilterTest extends TestCase {
 		$this->assertStringContainsString( 'class="field-kit__relational sugarcommerce-table-search-filter" data-field-kit-build="sugarcommerce-fields"', $bar );
 		$this->assertStringContainsString( 'data-search-source="demo_products"', $bar );
 
-		// Kept on a phone, where core hides the filter bar.
-		$this->assertStringContainsString( 'class="alignleft actions sugarcommerce-table-filters"', $bar );
+		// Kept on a phone, where core hides the filter bar; narrowed, so its
+		// chip is kept there too -- in the bar, after the buttons.
+		$this->assertStringContainsString( 'class="alignleft actions sugarcommerce-table-filters sugarcommerce-table-narrowed"', $bar );
+		$this->assertMatchesRegularExpression( '#Clear</a><div class="sugarcommerce-table-chips">.*Product: Synthwave &lt;Stems&gt;.*</div>\s*</div>#s', $bar, 'The chip is in the bar, after Clear.' );
 		$this->assertMatchesRegularExpression( '#data-search-endpoint="https://example.test/wp-json/[a-z0-9-]+/v1/search"#', $bar );
 		$this->assertStringContainsString( '<option value="">All Products</option>', $bar );
 		$this->assertStringContainsString( '<option value="12" selected>Synthwave &lt;Stems&gt;</option>', $bar );

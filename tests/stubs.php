@@ -173,8 +173,11 @@ if ( ! function_exists( 'get_edit_user_link' ) ) {
 }
 
 if ( ! function_exists( 'get_avatar' ) ) {
-	function get_avatar( $id_or_email, $size = 96, $default = '', $alt = '' ) {
-		return '<img class="avatar" alt="" />';
+	function get_avatar( $id_or_email, $size = 96, $default = '', $alt = '', $args = null ) {
+		// What it was asked for, where a test can see it.
+		$forced = ! empty( $args['force_default'] ) ? ' data-default="' . $default . '"' : '';
+
+		return '<img class="avatar" alt=""' . $forced . ' />';
 	}
 }
 

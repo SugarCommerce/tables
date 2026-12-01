@@ -102,9 +102,6 @@ trait PageRenderer {
             // Above the form, as core has it: the views are links rather than
             // controls, and nothing inside the form submits them.
             $table->views();
-
-            // What the list is narrowed to by a search filter, a chip each.
-            echo SearchFilter::chips( $config ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is built.
             ?>
 
             <?php

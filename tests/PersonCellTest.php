@@ -152,6 +152,26 @@ final class PersonCellTest extends TestCase {
 	}
 
 	/**
+	 * Nobody's address -- a name typed for nobody -- still has core's
+	 * outline of a person, so the column keeps its shape; and a line of
+	 * its own under the name.
+	 */
+	public function test_a_name_with_no_address_has_the_outline_and_its_own_line(): void {
+		$cell = Person::cell(
+			[
+				'name'    => 'bench',
+				'subline' => 'No such account',
+			]
+		);
+
+		$this->assertStringContainsString( '<img class="avatar" alt="" data-default="mystery"', $cell );
+		$this->assertStringContainsString( '>No such account</span>', $cell );
+
+		$this->assertStringNotContainsString( 'No such account', Person::cell( $this->uma( [ 'subline' => 'No such account' ] ) ), 'An address is its second line.' );
+		$this->assertStringNotContainsString( 'data-default', Person::cell( $this->uma() ), 'A real address, a real picture.' );
+	}
+
+	/**
 	 * A name and an address are text, whatever is in them.
 	 */
 	public function test_the_cell_is_escaped(): void {
