@@ -67,7 +67,10 @@ trait MenuBuilder {
                     $config['menu_title'],
                     $config['capability'],
                     $config['menu_slug'],
-                    $render_callback
+                    $render_callback,
+                    // Where it sits under its parent, as at the top level;
+                    // null is after whatever is there.
+                    is_numeric( $config['position'] ?? null ) ? $config['position'] : null
             );
         } else {
             $hook_suffix = add_menu_page(
