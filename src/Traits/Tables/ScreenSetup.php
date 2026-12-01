@@ -40,20 +40,17 @@ trait ScreenSetup {
     public static function setup_load_hooks(): void {
         global $pagenow;
 
-        // Only process on admin.php pages
-        if ( $pagenow !== 'admin.php' ) {
-            return;
-        }
-
         $page = Request::text( 'page' );
 
         if ( empty( $page ) ) {
             return;
         }
 
-        // Find matching table config
+        // The table whose screen this is: its slug, served by its own file.
+        // Not admin.php alone -- a list under Users is users.php?page=...,
+        // and asking only admin.php left it without Screen Options or Help.
         foreach ( self::$tables as $id => $config ) {
-            if ( ( $config['menu_slug'] ?? '' ) === $page ) {
+            if ( ( $config['menu_slug'] ?? '' ) === $page && self::served_by( $config ) === (string) $pagenow ) {
                 // Setup screen options on current_screen hook
                 add_action( 'current_screen', function () use ( $id, $config ) {
                     self::setup_screen( $id, $config );

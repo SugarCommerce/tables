@@ -25,6 +25,23 @@ use SugarCommerce\Tables\Support\ViewState;
 trait Urls {
 
     /**
+     * The admin file a table's screen is served by: its parent's, when the
+     * parent is a core screen -- `users.php`, `tools.php`,
+     * `edit.php?post_type=book` -- and `admin.php` otherwise, as it is for a
+     * top-level page and for a parent that is itself a plugin page.
+     *
+     * @param array $config Table configuration.
+     *
+     * @return string `admin.php`, `users.php`, ...
+     * @since 1.0.0
+     */
+    public static function served_by( array $config ): string {
+        $file = explode( '?', (string) ( $config['parent_slug'] ?? '' ), 2 )[0];
+
+        return str_contains( $file, '.php' ) ? $file : 'admin.php';
+    }
+
+    /**
      * The URL of a table's own admin page.
      *
      * Every URL this library builds used to be hardcoded to admin.php, which
@@ -53,20 +70,14 @@ trait Urls {
      */
     public static function page_url( array $config, array $args = [] ): string {
         $parent = (string) ( $config['parent_slug'] ?? '' );
-        $file   = 'admin.php';
+        $file   = self::served_by( $config );
         $extra  = [];
 
         if ( '' !== $parent ) {
             $parts = explode( '?', $parent, 2 );
 
-            // A parent that is itself a plugin page — 'my-plugin' — is served
-            // by admin.php like any other.
-            if ( str_contains( $parts[0], '.php' ) ) {
-                $file = $parts[0];
-
-                if ( isset( $parts[1] ) ) {
-                    parse_str( $parts[1], $extra );
-                }
+            if ( isset( $parts[1] ) && str_contains( $parts[0], '.php' ) ) {
+                parse_str( $parts[1], $extra );
             }
         }
 

@@ -40,6 +40,53 @@ final class ScreenOptionTest extends TestCase {
 	/**
 	 * The table's own option is saved, as a number.
 	 */
+	/**
+	 * Screen Options and Help are set up on the table's own screen, served
+	 * by whichever file its menu is under -- and on no other.
+	 *
+	 * @param string $parent  The table's parent.
+	 * @param string $pagenow The file the request is for.
+	 * @param bool   $set_up  Whether its screen is set up.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'screens' )]
+	public function test_a_table_is_set_up_on_its_own_screen( string $parent, string $pagenow, bool $set_up ): void {
+		Tables::register(
+			'activity',
+			[
+				'menu_slug'   => 'activity',
+				'parent_slug' => $parent,
+				'columns'     => [ 'name' => 'Name' ],
+			]
+		);
+
+		$GLOBALS['pagenow'] = $pagenow;
+		$_GET['page']       = 'activity';
+
+		try {
+			Tables::setup_load_hooks();
+		} finally {
+			unset( $GLOBALS['pagenow'], $_GET['page'] );
+		}
+
+		$this->assertSame( $set_up, ! empty( $GLOBALS['rt_actions']['current_screen'] ) );
+	}
+
+	/**
+	 * Parents, the file asked for, and whether the screen is set up.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: bool}>
+	 */
+	public static function screens(): array {
+		return [
+			'under Users'                  => [ 'users.php', 'users.php', true ],
+			'under a post type'            => [ 'edit.php?post_type=book', 'edit.php', true ],
+			'a menu of its own'            => [ '', 'admin.php', true ],
+			'under a plugin page'          => [ 'my-plugin', 'admin.php', true ],
+			'its slug, through admin.php'  => [ 'users.php', 'admin.php', false ],
+			'its slug, through tools.php'  => [ 'users.php', 'tools.php', false ],
+		];
+	}
+
 	public function test_the_tables_option_is_saved(): void {
 		$this->assertSame( 25, apply_filters( 'set-screen-option', false, 'demo_per_page', '25' ) );
 	}
