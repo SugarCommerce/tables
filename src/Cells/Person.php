@@ -92,9 +92,12 @@ final class Person {
 		// What is clicked: the name, or the address standing in for one.
 		$title = '' !== $name ? $name : $email;
 
+		// The name's box hides what runs past it, to end a long name with
+		// "...": two pixels of room inside it, given back outside, so the
+		// focus ring drawn round the link is not cut off with it.
 		$cell = self::avatar( $parts, $email, $name ) . sprintf(
 			'<strong class="sugarcommerce-person-name" style="display:flex;gap:8px"%3$s><span style="%1$s">%2$s</span>%4$s</strong>',
-			esc_attr( str_replace( 'display:block;', '', self::LINE ) ),
+			esc_attr( str_replace( 'display:block;', '', self::LINE ) . ';padding:2px;margin:-2px' ),
 			self::link( $parts, $title ),
 			'' !== $name ? '' : ' title="' . esc_attr( $email ) . '"',
 			(string) ( $parts['after'] ?? '' )

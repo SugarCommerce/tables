@@ -133,10 +133,10 @@ final class SearchFilterTest extends TestCase {
 		$this->assertStringContainsString( 'class="field-kit__relational sugarcommerce-table-search-filter" data-field-kit-build="sugarcommerce-fields"', $bar );
 		$this->assertStringContainsString( 'data-search-source="demo_products"', $bar );
 
-		// Kept on a phone, where core hides the filter bar; narrowed, so its
-		// chip is kept there too -- in the bar, after the buttons.
+		// Kept on a phone, where core hides the filter bar. The select shows
+		// the choice, so no chip says it again beside it.
 		$this->assertStringContainsString( 'class="alignleft actions sugarcommerce-table-filters sugarcommerce-table-narrowed"', $bar );
-		$this->assertMatchesRegularExpression( '#Clear</a><div class="sugarcommerce-table-chips">.*Product: Synthwave &lt;Stems&gt;.*</div>\s*</div>#s', $bar, 'The chip is in the bar, after Clear.' );
+		$this->assertStringNotContainsString( 'sugarcommerce-table-chip', $bar, 'Not said twice.' );
 		$this->assertMatchesRegularExpression( '#data-search-endpoint="https://example.test/wp-json/[a-z0-9-]+/v1/search"#', $bar );
 		$this->assertStringContainsString( '<option value="">All Products</option>', $bar );
 		$this->assertStringContainsString( '<option value="12" selected>Synthwave &lt;Stems&gt;</option>', $bar );
@@ -198,28 +198,31 @@ final class SearchFilterTest extends TestCase {
 
 		$chips = SearchFilter::chips( Tables::get_table( 'demo' ) );
 
-		$this->assertStringContainsString( '<span class="sugarcommerce-table-chip-name">Product: Synthwave &lt;Stems&gt;</span>', $chips );
+		// The product has its select, which names it; the price, reached
+		// from a link, has only its chip.
+		$this->assertStringNotContainsString( 'Product: ', $chips );
 		$this->assertStringContainsString( '<span class="sugarcommerce-table-chip-name">Price: 40</span>', $chips );
-		$this->assertStringContainsString( 'aria-label="Remove filter: Product: Synthwave &lt;Stems&gt;"', $chips );
+		$this->assertStringContainsString( 'aria-label="Remove filter: Price: 40"', $chips );
 
 		preg_match_all( '/href="([^"]+)"/', $chips, $links );
 
-		parse_str( (string) parse_url( html_entity_decode( $links[1][0] ), PHP_URL_QUERY ), $product_off );
-		parse_str( (string) parse_url( html_entity_decode( $links[1][1] ), PHP_URL_QUERY ), $price_off );
+		$this->assertCount( 1, $links[1] );
+
+		parse_str( (string) parse_url( html_entity_decode( $links[1][0] ), PHP_URL_QUERY ), $price_off );
+
+		ksort( $price_off );
 
 		$this->assertSame(
 			[
-				'page'    => 'demo',
-				'status'  => 'complete',
-				's'       => 'kira',
-				'country' => 'GB',
+				'country'    => 'GB',
+				'page'       => 'demo',
+				'product_id' => '12',
+				's'          => 'kira',
+				'status'     => 'complete',
 			],
-			$product_off,
-			'Taking the product off takes its price with it, and the page.'
+			$price_off,
+			'Taking the price off keeps the rest, and drops the page.'
 		);
-
-		$this->assertSame( '12', $price_off['product_id'] );
-		$this->assertArrayNotHasKey( 'price_id', $price_off );
 	}
 
 	/**

@@ -52,8 +52,10 @@ use SugarCommerce\Tables\Support\ViewState;
  *
  * Either way, while it is on:
  *
- * - **A chip above the table** says what the list is narrowed to, and its
- *   cross takes that one filter off and leaves the others.
+ * - **What it is narrowed to is shown.** A drawn select shows the choice by
+ *   name, with its own cross. One with no select is a chip in the filter
+ *   bar instead, whose cross takes that one filter off and leaves the
+ *   others.
  * - **The status links keep it.** A dropdown filter is left behind by a
  *   status link, as core's are; this is the narrowing the list is about,
  *   so "Pending" means pending orders for this product. Their counts are
@@ -241,7 +243,9 @@ final class SearchFilter {
 	}
 
 	/**
-	 * The chips above the table: what it is narrowed to, each with a cross.
+	 * The chips in the filter bar: what the list is narrowed to by a filter
+	 * with no select of its own -- one reached from a link -- each with a
+	 * cross.
 	 *
 	 * The cross is a link to the same view without that filter -- and
 	 * without the page number, since fewer filters is a different set of
@@ -252,7 +256,13 @@ final class SearchFilter {
 	 * @return string Escaped markup; empty when no search filter is on.
 	 */
 	public static function chips( array $config ): string {
-		$active = self::active( $config );
+		// A filter drawn as a select shows what is chosen, and has its own
+		// cross: a chip for it said the same thing twice, side by side.
+		$active = array_filter(
+			self::active( $config ),
+			static fn( string $key ): bool => ! self::searches( $config['filters'][ $key ] ),
+			ARRAY_FILTER_USE_KEY
+		);
 
 		if ( [] === $active ) {
 			return '';

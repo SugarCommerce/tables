@@ -607,16 +607,17 @@ a.column-term:hover {
 	z-index: 100;
 }
 
-/* What a list is narrowed to by a search filter, in the bar with the
-   other filters: "Product: Synthwave Stems" and a cross that takes that one
-   off. As tall as core's selects and buttons beside it, with their corner,
-   so it reads as one more control and not a label dropped above the list. */
+/* What a list is narrowed to by a filter with no select of its own -- one
+   reached from a link, "Price: Studio" -- with a cross that takes that one
+   off. In the bar, as tall as the controls beside it, but set apart from
+   them and quieter: a grey fill and a light edge, a state of the list and
+   not one more box to fill in. */
 .sugarcommerce-table-chips {
 	display: inline-flex;
 	flex-wrap: wrap;
 	gap: 6px;
 	max-width: 100%;
-	margin: 0 0 0 2px;
+	margin: 0 0 0 10px;
 	vertical-align: top;
 }
 
@@ -626,9 +627,9 @@ a.column-term:hover {
 	align-items: center;
 	max-width: 100%;
 	min-height: 30px;
-	border: 1px solid #8c8f94;
+	border: 1px solid #dcdcde;
 	border-radius: 4px;
-	background: var(--at-bg-white);
+	background: #f6f7f7;
 	color: var(--at-text-primary);
 	font-size: 13px;
 	line-height: 28px;
@@ -656,7 +657,7 @@ a.column-term:hover {
 
 .sugarcommerce-table-chip-remove:hover,
 .sugarcommerce-table-chip-remove:focus {
-	background: var(--at-bg-subtle);
+	background: #e9eaeb;
 	color: var(--at-accent);
 }
 
