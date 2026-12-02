@@ -97,4 +97,65 @@ final class ViewsTest extends TestCase {
 		$this->assertNotSame( [], $views );
 		$this->assertArrayHasKey( 'all', $views );
 	}
+
+	/**
+	 * On a status view the links stay, total or no total.
+	 *
+	 * A table whose views are lists of their own counts only the view that
+	 * is showing; an empty one has a total of nought, and dropping the links
+	 * there left no way back but the address bar.
+	 */
+	public function test_a_status_view_keeps_the_links_when_its_total_is_nought(): void {
+		$_GET['status']     = 'expired';
+		$_REQUEST['status'] = 'expired';
+
+		$views = $this->table( [ 'total' => 0 ] )->get_views();
+
+		$this->assertArrayHasKey( 'all', $views );
+		$this->assertStringContainsString( '(0)', $views['all'] );
+	}
+
+	/**
+	 * The filter hears every answer, the empty ones too.
+	 *
+	 * A table that draws its own links has them drawn whatever this library
+	 * would have said.
+	 */
+	public function test_the_filter_runs_when_there_are_no_links(): void {
+		$heard = [];
+
+		add_filter(
+			'sugarcommerce_table_views_demo',
+			static function ( $views ) use ( &$heard ) {
+				$heard[] = $views;
+
+				return [ 'own' => '<a href="#">Own</a>' ];
+			}
+		);
+
+		$views = $this->table( [ 'total' => 0 ] )->get_views();
+
+		$this->assertSame( [ [] ], $heard );
+		$this->assertSame( [ 'own' => '<a href="#">Own</a>' ], $views );
+	}
+
+	/**
+	 * A list with no statuses still passes its (empty) links to the filter.
+	 */
+	public function test_the_filter_runs_for_a_list_without_statuses(): void {
+		add_filter( 'sugarcommerce_table_views_plain', static fn(): array => [ 'own' => 'Own' ] );
+
+		Tables::register(
+			'plain',
+			[
+				'columns'   => [ 'name' => 'Name' ],
+				'callbacks' => [
+					'get_items'  => static fn(): array => [],
+					'get_counts' => static fn(): array => [ 'total' => 3 ],
+				],
+			]
+		);
+
+		$this->assertSame( [ 'own' => 'Own' ], ( new Table( 'plain', Tables::get_table( 'plain' ) ) )->get_views() );
+	}
 }

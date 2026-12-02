@@ -753,6 +753,10 @@ class, which the stylesheets size it by.
 ],
 ```
 
+The empty state is shown whenever the table's total is nought and nothing is
+searched or filtered -- on a status view as well, where the status links stay
+above it as the way back to All.
+
 The library's own glyphs are Heroicons too: a boolean column's yes
 (`check-circle`) and no (`minus`), and the reorder handle (`bars-3`) and its
 buttons (`chevron-up`, `chevron-down`). The top-level menu's `icon` is
@@ -772,7 +776,7 @@ was passed to `Tables::register()`.
 | `sugarcommerce_table_columns_{table_id}` | The columns, after the config is read |
 | `sugarcommerce_table_hidden_columns_{table_id}` | Which columns start hidden |
 | `sugarcommerce_table_sortable_columns_{table_id}` | Which columns can be sorted |
-| `sugarcommerce_table_views_{table_id}` | The status links above the table |
+| `sugarcommerce_table_views_{table_id}` | The status links above the table -- every time, an empty set included, so a table that draws its own links always gets them |
 | `sugarcommerce_table_row_actions_{table_id}` | The actions under a row |
 | `sugarcommerce_table_bulk_actions_{table_id}` | The bulk actions dropdown |
 | `sugarcommerce_table_query_args_{table_id}` | The arguments before items are fetched |

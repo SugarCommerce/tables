@@ -55,15 +55,20 @@ trait ViewsAndFilters {
         // there is nothing to navigate between and nothing to say. This is
         // the unfiltered total, so a filter that happens to match nothing
         // still keeps the links -- that is when they are most wanted.
-        if ( 1 > (int) ( $this->counts['total'] ?? 0 ) ) {
-            return [];
+        //
+        // Not on a status view, though: there the links are the only way
+        // back to All, and a table whose views are lists of their own (one
+        // that declares each view's callbacks afresh) counts only the view
+        // that is showing, so an empty one has a total of nought.
+        if ( 1 > (int) ( $this->counts['total'] ?? 0 ) && empty( $current ) ) {
+            return $this->filter_views( [] );
         }
 
         // A list with no statuses has nothing to switch between: "All (8)"
         // on its own is a link to the page you are on, beside a count the
         // table states again at its right-hand end.
         if ( [] === array_diff_key( (array) $this->config['views'], [ 'all' => true ] ) ) {
-            return [];
+            return $this->filter_views( [] );
         }
 
         // All items view
@@ -97,6 +102,22 @@ trait ViewsAndFilters {
             );
         }
 
+        return $this->filter_views( $views );
+    }
+
+    /**
+     * The status links, past the table's filter.
+     *
+     * Every answer goes through it, the empty ones included: a table that
+     * draws its own links (each with a count of its own) is handed them
+     * even where this library would draw none.
+     *
+     * @param array<string, string> $views View key => HTML link pairs.
+     *
+     * @return array<string, string>
+     * @since 1.0.0
+     */
+    private function filter_views( array $views ): array {
         /**
          * Filter the status views
          *
@@ -106,7 +127,7 @@ trait ViewsAndFilters {
          * @since 1.0.0
          *
          */
-        return apply_filters( "sugarcommerce_table_views_{$this->id}", $views, $this->status );
+        return (array) apply_filters( "sugarcommerce_table_views_{$this->id}", $views, $this->status );
     }
 
     /**

@@ -55,7 +55,7 @@ trait EmptyState {
      * Determine whether the empty state CTA should be shown
      *
      * Returns true only when the table has zero total items and no
-     * search or filter is active. When search/filters produce zero
+     * search or filter is active (a status view is not a filter). When search/filters produce zero
      * results, the standard no_items() message is more appropriate.
      *
      * @return bool True if the empty state should be rendered.
@@ -73,8 +73,11 @@ trait EmptyState {
             return false;
         }
 
-        // Must not be searching or filtering
-        if ( ! empty( $this->get_search() ) || ! empty( $this->status ) ) {
+        // Must not be searching or filtering. A status view is neither: the
+        // total is nought, so the table is empty whichever view is showing,
+        // and a table whose views are lists of their own counts only the
+        // one showing -- its own empty state is the one that applies.
+        if ( ! empty( $this->get_search() ) ) {
             return false;
         }
 
