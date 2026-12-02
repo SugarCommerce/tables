@@ -169,6 +169,22 @@ is left out. The `add_button` and the empty list's button work the same
 way, and a `sync` button (a sync id, or a list of them) goes through
 sugarcommerce/jobs' `Sync` class.
 
+A panel has no address of its own, so a list gives each row one: its own
+address with `open` on it opens that row's edit panel over the list once the
+page is ready (the flyout library's `data-flyout-auto`). It is what to
+redirect to, put in an email or hand an assistant for one row:
+
+```php
+add_query_arg( OpenRow::ARG, $id, $list_url );   // ...&open=12
+```
+
+A row action's `handler` that makes a row -- a Duplicate -- returns
+`OpenRow::args( $new_id )`, and the redirect back to the list carries it.
+Nothing opens for a table without an `edit` panel, for an id its `get_item`
+cannot find, or for somebody the panel would refuse; and the argument is
+tidied out of the address bar (`removable_query_args`), so saving the panel
+does not open it again.
+
 ## A figure for a column
 
 A column's `footer` puts a figure for the whole view -- every page of it, as

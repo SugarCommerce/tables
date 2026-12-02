@@ -48,11 +48,15 @@ final class FlyoutLink {
 	 * @param int    $id     The row the panel is to open on.
 	 * @param string $text   What the link says.
 	 * @param string $classes Classes for the link, beside the library's own.
+	 * @param array  $data    More `data-*` attributes, by name without the
+	 *                        prefix: `flyout-auto` for a link that opens
+	 *                        itself (see OpenRow). The row's `id` is not one
+	 *                        of them to change.
 	 *
 	 * @return string Markup the flyout library escaped as it built it.
 	 * @since 1.0.0
 	 */
-	public static function get( string $flyout, int $id, string $text, string $classes = '' ): string {
+	public static function get( string $flyout, int $id, string $text, string $classes = '', array $data = [] ): string {
 		$registry = self::sibling( 'Flyouts\\Registry' );
 
 		if ( '' === $flyout || '' === $text || null === $registry ) {
@@ -68,7 +72,7 @@ final class FlyoutLink {
 		return (string) $resolved['manager']->link(
 			(string) $resolved['flyout_id'],
 			$text,
-			[ 'id' => $id ],
+			array_merge( $data, [ 'id' => $id ] ),
 			'' !== $classes ? [ 'class' => $classes ] : []
 		);
 	}

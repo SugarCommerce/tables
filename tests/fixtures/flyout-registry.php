@@ -65,12 +65,21 @@ final class FakeManager {
 	 * @return string
 	 */
 	public function link( string $flyout_id, string $text, array $data = [], array $args = [] ): string {
+		// Any other data attribute after the id, as the real one writes
+		// every one it is given.
+		$more = '';
+
+		foreach ( array_diff_key( $data, [ 'id' => true ] ) as $key => $value ) {
+			$more .= sprintf( ' data-%s="%s"', $key, $value );
+		}
+
 		return sprintf(
-			'<a href="#" class="%s" data-flyout-manager="%s" data-flyout="%s" data-id="%s">%s</a>',
+			'<a href="#" class="%s" data-flyout-manager="%s" data-flyout="%s" data-id="%s"%s>%s</a>',
 			trim( 'wp-flyout-trigger ' . ( $args['class'] ?? '' ) ),
 			$this->prefix,
 			$flyout_id,
 			$data['id'] ?? '',
+			$more,
 			$text
 		);
 	}

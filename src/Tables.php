@@ -226,12 +226,13 @@ final class Tables {
         // Add body classes for table pages
         // Which action a notice is for rides in the address, and core tidies
         // the arguments it knows out of the address bar once the page has
-        // loaded. These two are ours, so core has to be told: left in, a
+        // loaded. These are ours, so core has to be told: left in, a
         // reload repeats the notice and a copied link carries it to
-        // somebody else.
+        // somebody else. A row asked to be opened (OpenRow) is the same:
+        // left in, saving its panel reloads the page and opens it again.
         add_filter(
             'removable_query_args',
-            static fn( $args ): array => array_merge( (array) $args, [ '_row_action', '_bulk_action', ActionNotice::ARG ] )
+            static fn( $args ): array => array_merge( (array) $args, [ '_row_action', '_bulk_action', ActionNotice::ARG, OpenRow::ARG ] )
         );
 
         add_filter( 'admin_body_class', [ __CLASS__, 'add_body_class' ] );

@@ -14,6 +14,7 @@ namespace SugarCommerce\Tables\Traits\Tables;
 
 use SugarCommerce\Tables\Support\FlyoutLink;
 use SugarCommerce\Tables\InlineEdit;
+use SugarCommerce\Tables\OpenRow;
 
 use SugarCommerce\Tables\Support\Request;
 use SugarCommerce\Tables\SearchFilter;
@@ -201,6 +202,10 @@ trait PageRenderer {
              *
              */
             do_action( "sugarcommerce_after_render_table_{$id}", $config );
+
+            // The row the address asked for, opened over the list once the
+            // page is ready. See OpenRow.
+            echo OpenRow::trigger( $config ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the flyout library as it is built.
             ?>
         </div>
         <?php
