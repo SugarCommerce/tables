@@ -36,8 +36,13 @@ use SugarCommerce\Tables\Support\ViewState;
  *         'chip'           => 'Product: %s',    // optional
  *         'search_args'    => [],               // optional, sent to the source
  *         'min_chars'      => 1,                // optional
+ *         'initial'        => true,             // optional: a list on opening
  *         'clears'         => [ 'price_id' ],   // optional: taken off with it
  *     ],
+ *
+ * `initial` lists what the source answers before anything is typed -- its
+ * `initial_callback`, a shop's best sellers, say -- as soon as the select is
+ * opened, and again when what was typed is cleared. The source must have one.
  *
  * `label_callback` is sugarcommerce/fields' own contract for an ajax field, so one
  * callable can serve both: called `( '', [ $value ], $search_args )` and
@@ -228,7 +233,7 @@ final class SearchFilter {
 		return sprintf(
 			'<label class="screen-reader-text" for="%1$s">%2$s</label>'
 			. '<select name="%3$s" id="%1$s" class="field-kit__relational sugarcommerce-table-search-filter"' . Runtime::stamp()
-			. ' data-search-endpoint="%4$s" data-search-source="%5$s" data-search-nonce="%6$s" data-min-chars="%7$d"%8$s>'
+			. ' data-search-endpoint="%4$s" data-search-source="%5$s" data-search-nonce="%6$s" data-min-chars="%7$d"%8$s%10$s>'
 			. '<option value="">%2$s</option>%9$s</select>',
 			esc_attr( $id ),
 			esc_html( $label ),
@@ -238,7 +243,8 @@ final class SearchFilter {
 			esc_attr( wp_create_nonce( 'wp_rest' ) ),
 			max( 0, (int) ( $filter['min_chars'] ?? 1 ) ),
 			[] === $args ? '' : ' data-search-args="' . esc_attr( (string) wp_json_encode( $args ) ) . '"',
-			$chosen
+			$chosen,
+			empty( $filter['initial'] ) ? '' : ' data-initial="true"'
 		);
 	}
 

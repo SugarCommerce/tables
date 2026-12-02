@@ -53,9 +53,11 @@ final class SearchFilterTest extends TestCase {
 	/**
 	 * A table with a product search filter and a price carried unseen.
 	 *
+	 * @param array<string, mixed> $extra `initial` for the product filter.
+	 *
 	 * @return Table
 	 */
-	private function table(): Table {
+	private function table( array $extra = [] ): Table {
 		Tables::register(
 			'demo',
 			[
@@ -72,6 +74,7 @@ final class SearchFilterTest extends TestCase {
 						'source'         => 'demo_products',
 						'chip'           => 'Product: %s',
 						'clears'         => [ 'price_id' ],
+						'initial'        => ! empty( $extra['initial'] ),
 						'label_callback' => static fn( string $term, array $ids ): array => array_map(
 							static fn( $id ): array => [
 								'id'   => (int) $id,
@@ -84,18 +87,29 @@ final class SearchFilterTest extends TestCase {
 						'type'  => 'search',
 						'chip'  => 'Price: %s',
 					],
-					'country'    => [ 'label' => 'All countries', 'options' => [ 'GB' => 'UK' ] ],
+					'country'    => [
+						'label' => 'All countries',
+						'options' => [ 'GB' => 'UK' ],
+					],
 				],
 				'callbacks' => [
 					'get_items'  => function ( array $args ) {
 						$this->asked[] = $args;
 
-						return ! empty( $args['count'] ) ? 2 : [ [ 'id' => 1, 'name' => 'One' ] ];
+						return ! empty( $args['count'] ) ? 2 : [
+							[
+								'id' => 1,
+								'name' => 'One',
+							],
+						];
 					},
 					'get_counts' => function ( array $narrowed = [] ): array {
 						$this->counted[] = $narrowed;
 
-						return [ 'total' => 2, 'complete' => 1 ];
+						return [
+							'total' => 2,
+							'complete' => 1,
+						];
 					},
 				],
 			]
@@ -140,6 +154,16 @@ final class SearchFilterTest extends TestCase {
 		$this->assertMatchesRegularExpression( '#data-search-endpoint="https://example.test/wp-json/[a-z0-9-]+/v1/search"#', $bar );
 		$this->assertStringContainsString( '<option value="">All Products</option>', $bar );
 		$this->assertStringContainsString( '<option value="12" selected>Synthwave &lt;Stems&gt;</option>', $bar );
+	}
+
+	/**
+	 * A filter can open on a list: the source's answer before anything is
+	 * typed. Without asking, it searches only.
+	 */
+	public function test_a_filter_can_open_on_a_list(): void {
+		$this->assertStringNotContainsString( 'data-initial', $this->bar( $this->table() ) );
+
+		$this->assertStringContainsString( 'data-min-chars="1" data-initial="true"', $this->bar( $this->table( [ 'initial' => true ] ) ) );
 	}
 
 	/**
