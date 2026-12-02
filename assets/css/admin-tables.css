@@ -749,3 +749,67 @@ a.column-term:hover {
 	margin: 0 !important;
 }
 
+
+/* Something to paste somewhere else -- a discount code, a licence key -- as
+   a chip, and a button on it that copies it (Cells\Copy). The button shows a
+   tick for a moment once it has. */
+.sugarcommerce-copy {
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #f6f7f7;
+	vertical-align: middle;
+}
+
+.sugarcommerce-copy__text {
+	overflow: hidden;
+	min-width: 0;
+	padding: 2px 4px 2px 8px;
+	background: none;
+	font-size: 12px;
+	line-height: 20px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sugarcommerce-copy__button {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 24px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-left: 1px solid #dcdcde;
+	border-radius: 0 3px 3px 0;
+	background: none;
+	color: #646970;
+	cursor: pointer;
+}
+
+.sugarcommerce-copy__button:hover {
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
+.sugarcommerce-copy__button:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+	outline-offset: -2px;
+}
+
+.sugarcommerce-copy__done,
+.sugarcommerce-copy__button.is-copied .sugarcommerce-copy__icon {
+	display: none;
+}
+
+.sugarcommerce-copy__button.is-copied {
+	color: #00a32a;
+}
+
+.sugarcommerce-copy__button.is-copied .sugarcommerce-copy__done {
+	display: inline-block;
+}
