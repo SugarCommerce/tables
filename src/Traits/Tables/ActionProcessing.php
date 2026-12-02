@@ -16,6 +16,7 @@ use SugarCommerce\Tables\ActionNotice;
 use SugarCommerce\Tables\InlineEdit;
 use SugarCommerce\Tables\Editing\InlineEditSave;
 use SugarCommerce\Tables\Outcome;
+use SugarCommerce\Tables\Support\Confirm;
 use SugarCommerce\Tables\Support\Request;
 use SugarCommerce\Tables\Table;
 use SugarCommerce\Tables\Support\ViewState;
@@ -229,6 +230,26 @@ trait ActionProcessing {
             wp_die( esc_html__( 'You do not have permission to perform this action.', 'sugarcommerce' ) );
         }
 
+        // Asked first, when it says it asks: answered in the link's dialog,
+        // or here on a page of its own. See Confirm.
+        if ( ! empty( $action_config['confirm'] ) && ! Confirm::given() ) {
+            $label = $action_config['label'] ?? ucfirst( $action );
+            $item  = self::row( $config, $item_id );
+
+            Confirm::ask(
+                Confirm::question( $action_config['confirm'], $item ),
+                (string) ( is_callable( $label ) ? call_user_func( $label, $item ) : $label ),
+                self::get_clean_base_url( $config ),
+                [
+					'action'   => $action,
+					'item'     => (string) $item_id,
+					'_wpnonce' => $nonce,
+                ]
+            );
+
+            return;
+        }
+
         // Its name while it is still there to be read, and a clean slate
         // for the handler to say it could not. See ActionNotice.
         $names = ActionNotice::names_before( $config, [ $item_id ] );
@@ -323,24 +344,58 @@ trait ActionProcessing {
             }
         }
 
+        // A Delete declared to say when it is offered is refused, here as
+        // well, for a row it is not offered on; and asks, when it says it
+        // asks. See Table::is_builtin_delete().
+        $declared = $config['row_actions']['delete'] ?? null;
+        $declared = is_array( $config['row_actions'] ) && Table::is_builtin_delete( 'delete', $declared ) ? $declared : [];
+        $item     = [] !== $declared ? self::row( $config, $item_id ) : null;
+
+        if ( ! empty( $declared['confirm'] ) && ! Confirm::given() ) {
+            Confirm::ask(
+                Confirm::question( $declared['confirm'], $item ),
+                (string) ( $declared['label'] ?? __( 'Delete', 'sugarcommerce' ) ),
+                self::get_clean_base_url( $config ),
+                [
+					'action'   => 'delete',
+					'item'     => (string) $item_id,
+					'_wpnonce' => $nonce,
+                ]
+            );
+
+            return;
+        }
+
         $names = ActionNotice::names_before( $config, [ $item_id ] );
 
         Outcome::reset();
 
-        // Perform deletion
-        $result = call_user_func( $config['callbacks']['delete'], $item_id );
+        $allowed = ! isset( $declared['condition'] ) || ! is_callable( $declared['condition'] ) || ( null !== $item && call_user_func( $declared['condition'], $item ) );
 
-        /**
-         * Fires after a single item is deleted from a specific table
-         *
-         * @param int   $item_id Item ID that was deleted.
-         * @param mixed $result  Result from delete callback.
-         * @param array $config  Table configuration.
-         *
-         * @since 1.0.0
-         *
-         */
-        do_action( "sugarcommerce_table_item_deleted_{$id}", $item_id, $result, $config );
+        // Refused, saying why when the declaration says (`refused`, a
+        // string or a callable given the row).
+        if ( ! $allowed ) {
+            $why = $declared['refused'] ?? '';
+
+            Outcome::fail( $item_id, (string) ( is_callable( $why ) ? call_user_func( $why, $item ) : $why ) );
+        }
+
+        // Perform deletion
+        $result = $allowed ? call_user_func( $config['callbacks']['delete'], $item_id ) : false;
+
+        if ( $allowed ) {
+            /**
+             * Fires after a single item is deleted from a specific table
+             *
+             * @param int   $item_id Item ID that was deleted.
+             * @param mixed $result  Result from delete callback.
+             * @param array $config  Table configuration.
+             *
+             * @since 1.0.0
+             *
+             */
+            do_action( "sugarcommerce_table_item_deleted_{$id}", $item_id, $result, $config );
+        }
 
         if ( ! $result ) {
             Outcome::fail( $item_id );
@@ -365,5 +420,19 @@ trait ActionProcessing {
             )
         );
         exit;
+    }
+
+    /**
+     * One row, through the table's get_item, for what an action asks of it.
+     *
+     * @param array $config  Table configuration.
+     * @param int   $item_id The row.
+     *
+     * @return mixed The row, or null when there is none to be had.
+     */
+    private static function row( array $config, int $item_id ): mixed {
+        $get = $config['callbacks']['get_item'] ?? null;
+
+        return is_callable( $get ) ? ( call_user_func( $get, $item_id ) ?: null ) : null;
     }
 }

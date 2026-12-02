@@ -92,6 +92,38 @@ Row actions are core's, untouched: their line under the title is there
 whether they show or not, so a row is as tall pointed at as not, exactly as
 on Posts and Pages, and keyboard focus shows them as it does there.
 
+## A row action that asks first
+
+A handler action with `confirm` asks before it acts -- a string, or a
+callable given the row, so the question can name it:
+
+```php
+'row_actions' => [
+	'refund' => [
+		'label'      => __( 'Refund', 'my-plugin' ),
+		'condition'  => static fn( $row ): bool => 'complete' === $row->status,
+		'confirm'    => static fn( $row ): string => sprintf( __( 'Refund %1$s to %2$s?', 'my-plugin' ), $row->total, $row->name ),
+		'capability' => 'refund_orders',
+		'handler'    => static fn( int $id ) => my_plugin_refund( $id ),
+	],
+	// The built-in Delete, offered only where the condition holds, and
+	// asking its own question. Refused on any other row, link or not.
+	'delete' => [
+		'condition' => static fn( $row ): bool => (bool) $row->is_test,
+		'confirm'   => __( 'Delete this test order?', 'my-plugin' ),
+		// Why a row it is not offered on is refused, for the notice.
+		'refused'   => static fn( $row ): string => sprintf( __( 'Order #%s is live', 'my-plugin' ), $row->id ),
+	],
+],
+```
+
+The link asks in the browser's dialog, and its OK adds `confirmed=1` on
+the way out. The server will not run the action without it: a request
+that arrives without the answer -- no script, a link copied from the
+source -- is asked the same question on a page of its own, with the action
+as a button and a way back to the list. The nonce is what stops a forged
+request; this stops a slip.
+
 ## A title with states
 
 A structured column's `states` go inside the title's `<strong>`, so they sit
@@ -186,6 +218,20 @@ on, a chip in the filter bar -- after Filter and Clear, as tall as the
 controls beside it -- names it, and its cross takes that one filter off;
 the status links keep it, and `get_counts` is handed its query arguments so
 their counts are counted within it.
+
+A searchable select names its choice and has its own cross, so it has no
+chip. A plain dropdown has no cross -- taking it off is choosing "All" and
+pressing Filter -- and core hides it on a phone; one that declares a `chip`
+gets one while it is on, named by the option it chose, and keeps the bar
+on a phone for it:
+
+```php
+'last_order' => [
+	'label'   => __( 'Last order: any time', 'my-plugin' ),
+	'options' => [ 'this_week' => __( 'Last order this week', 'my-plugin' ), /* … */ ],
+	'chip'    => '%s',
+],
+```
 
 ## What the list says after an action
 
@@ -977,6 +1023,8 @@ copy). The editor is made as the script loads, before the page is ready.
   own screen's option, and only the table's own columns.
 * Acting on what you can only see: an action that names no capability is
   checked against the table's `edit` one, never against nothing.
+* Acting at a slip: an action with a `confirm` is not carried out until it
+  is answered, whether or not the browser ran the dialog.
 * SQL injection: the "new since you looked" counts go through
   `$wpdb->prepare()`, with table and column names as `%i`.
 * Arguments slipped into an address: a search or filter value is encoded

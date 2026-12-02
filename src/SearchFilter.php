@@ -14,6 +14,7 @@ namespace SugarCommerce\Tables;
 
 use SugarCommerce\Fields\Assets;
 use SugarCommerce\Fields\Rest\SearchController;
+use SugarCommerce\Fields\Support\Presets;
 use SugarCommerce\Fields\Utils\Runtime;
 use SugarCommerce\Tables\Support\Request;
 use SugarCommerce\Tables\Support\ViewState;
@@ -262,13 +263,22 @@ final class SearchFilter {
 	 * @return string Escaped markup; empty when no search filter is on.
 	 */
 	public static function chips( array $config ): string {
-		// A filter drawn as a select shows what is chosen, and has its own
-		// cross: a chip for it said the same thing twice, side by side.
+		// A filter drawn as a searchable select shows what is chosen, and
+		// has its own cross: a chip for it said the same thing twice, side
+		// by side. A dropdown has no cross -- taking it off is choosing
+		// "All" and pressing Filter -- and core hides it on a phone, so one
+		// that asks for a chip gets one.
 		$active = array_filter(
 			self::active( $config ),
 			static fn( string $key ): bool => ! self::searches( $config['filters'][ $key ] ),
 			ARRAY_FILTER_USE_KEY
 		);
+		$named  = [];
+
+		foreach ( self::chipped_dropdowns( $config ) as $key => [ $value, $name ] ) {
+			$active[ $key ] = $value;
+			$named[ $key ]  = $name;
+		}
 
 		if ( [] === $active ) {
 			return '';
@@ -279,7 +289,7 @@ final class SearchFilter {
 
 		foreach ( $active as $key => $value ) {
 			$filter = $config['filters'][ $key ];
-			$name   = self::name( $filter, $value );
+			$name   = $named[ $key ] ?? self::name( $filter, $value );
 			$format = (string) ( $filter['chip'] ?? '' );
 			$text   = '' !== $format ? sprintf( $format, $name ) : $name;
 			$off    = array_merge( [ $key ], array_map( 'strval', (array) ( $filter['clears'] ?? [] ) ) );
@@ -295,6 +305,38 @@ final class SearchFilter {
 		}
 
 		return '<div class="sugarcommerce-table-chips">' . $chips . '</div>';
+	}
+
+	/**
+	 * The dropdown filters that are on and ask for a chip (`chip`), with
+	 * what is chosen and what the dropdown calls it.
+	 *
+	 * Only a value the dropdown offers: anything else is not applied
+	 * (Table::filter_value()), so it is not said to be either.
+	 *
+	 * @param array $config Table configuration.
+	 *
+	 * @return array<string, array{0: string, 1: string}> Value and name, by key.
+	 */
+	public static function chipped_dropdowns( array $config ): array {
+		$on = [];
+
+		foreach ( (array) ( $config['filters'] ?? [] ) as $key => $filter ) {
+			if ( ! is_array( $filter ) || self::is( $filter ) || '' === (string) ( $filter['chip'] ?? '' ) ) {
+				continue;
+			}
+
+			$value   = Request::text( (string) $key );
+			$options = $filter['options'] ?? null;
+			$options = is_string( $options ) && '' !== $options ? Presets::options( $options ) : $options;
+			$options = is_array( $options ) ? $options : ( isset( $filter['options_callback'] ) && is_callable( $filter['options_callback'] ) ? (array) call_user_func( $filter['options_callback'] ) : [] );
+
+			if ( '' !== $value && array_key_exists( $value, $options ) ) {
+				$on[ (string) $key ] = [ $value, wp_strip_all_tags( (string) $options[ $value ] ) ];
+			}
+		}
+
+		return $on;
 	}
 
 	/**

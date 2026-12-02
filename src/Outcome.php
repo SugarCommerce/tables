@@ -47,6 +47,12 @@ final class Outcome {
 	 * @return void
 	 */
 	public static function fail( int $id, string $reason = '' ): void {
+		// A failure with no reason -- the library's own, after a handler
+		// answered false -- does not wipe the one the handler gave.
+		if ( '' === $reason && isset( self::$failed[ $id ] ) ) {
+			return;
+		}
+
 		self::$failed[ $id ] = $reason;
 	}
 

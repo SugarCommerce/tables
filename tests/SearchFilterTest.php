@@ -250,6 +250,51 @@ final class SearchFilterTest extends TestCase {
 	}
 
 	/**
+	 * A dropdown that asks for a chip gets one while it is on, named as the
+	 * dropdown names the choice; its cross takes that dropdown off and
+	 * leaves the rest. Only for a choice the dropdown offers.
+	 */
+	public function test_a_dropdown_can_ask_for_a_chip(): void {
+		$this->table();
+
+		$config                     = (array) Tables::get_table( 'demo' );
+		$config['filters']['when']  = [
+			'label'   => 'Any time',
+			'options' => [
+				'week'  => 'This <b>week</b>',
+				'never' => 'Never',
+			],
+			'chip'    => 'Last order: %s',
+		];
+
+		Tables::register( 'demo', $config );
+
+		$_GET = [
+			'page'    => 'demo',
+			'country' => 'GB',
+			'when'    => 'week',
+		];
+
+		$chips = SearchFilter::chips( Tables::get_table( 'demo' ) );
+
+		$this->assertStringContainsString( '<span class="sugarcommerce-table-chip-name">Last order: This week</span>', $chips );
+		$this->assertStringNotContainsString( 'UK', $chips, 'A dropdown that asks for none has none.' );
+
+		preg_match( '/href="([^"]+)"/', $chips, $link );
+		parse_str( (string) parse_url( html_entity_decode( $link[1] ), PHP_URL_QUERY ), $off );
+		ksort( $off );
+
+		$this->assertSame( [
+			'country' => 'GB',
+			'page' => 'demo',
+		], $off );
+
+		$_GET['when'] = 'fortnight';
+
+		$this->assertSame( '', SearchFilter::chips( Tables::get_table( 'demo' ) ), 'Not a choice it offers.' );
+	}
+
+	/**
 	 * Nothing on, no chips.
 	 */
 	public function test_no_chips_when_nothing_is_on(): void {

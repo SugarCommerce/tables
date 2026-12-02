@@ -152,8 +152,8 @@ trait ViewsAndFilters {
         // when nothing else in the bar is kept there.
         $bar_classes = array_filter(
                 [
-                        SearchFilter::any( $this->config ) ? 'sugarcommerce-table-filters' : '',
-                        [] !== SearchFilter::active( $this->config ) ? 'sugarcommerce-table-narrowed' : '',
+					SearchFilter::any( $this->config ) ? 'sugarcommerce-table-filters' : '',
+					[] !== SearchFilter::active( $this->config ) || [] !== SearchFilter::chipped_dropdowns( $this->config ) ? 'sugarcommerce-table-narrowed' : '',
                 ]
         );
         ?>

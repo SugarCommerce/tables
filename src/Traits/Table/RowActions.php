@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Tables\Traits\Table;
 
+use SugarCommerce\Tables\Support\Confirm;
 use SugarCommerce\Tables\Support\FlyoutLink;
 use SugarCommerce\Tables\InlineEdit;
 use SugarCommerce\Tables\Seen\Highlights;
@@ -139,6 +140,18 @@ trait RowActions {
                 continue;
             }
 
+            // Delete declared to say when it is offered, or what it asks:
+            // still the built-in one, through the delete callback.
+            if ( self::is_builtin_delete( $key, $action ) ) {
+                if ( ! $this->can_delete() ) {
+                    continue;
+                }
+
+                $actions['delete'] = $this->build_delete_action( $item_id, Confirm::question( $action['confirm'] ?? '', $item ), (string) ( $action['label'] ?? '' ) );
+
+                continue;
+            }
+
             $action_html = $this->build_single_action( $action, $item, $item_id, $key );
 
             if ( ! empty( $action_html ) ) {
@@ -179,7 +192,7 @@ trait RowActions {
         if ( isset( $action['flyout'] ) && ( true === $action['flyout'] || is_string( $action['flyout'] ) ) ) {
             $flyout = true === $action['flyout'] ? (string) ( $this->config['flyouts']['edit'] ?? '' ) : $action['flyout'];
 
-            return FlyoutLink::get( $flyout, $item_id, (string) ( $action['label'] ?? ucfirst( $key ) ) );
+            return FlyoutLink::get( $flyout, $item_id, self::unbroken( (string) ( $action['label'] ?? ucfirst( $key ) ) ) );
         }
 
         // Handler-based action — processed by Tables::process_single_action()
@@ -202,13 +215,9 @@ trait RowActions {
             $class = $action['class'] ?? '';
             $attrs = '';
 
-            // Confirmation dialog
-            if ( ! empty( $action['confirm'] ) ) {
-                $confirm_msg = is_callable( $action['confirm'] )
-                        ? call_user_func( $action['confirm'], $item )
-                        : $action['confirm'];
-                $attrs       .= sprintf( ' onclick="return confirm(\'%s\')"', esc_js( $confirm_msg ) );
-            }
+            // Asked in a dialog, whose OK answers on the way out; the
+            // server asks again of a request without it. See Confirm.
+            $attrs .= Confirm::onclick( Confirm::question( $action['confirm'] ?? '', $item ) );
 
             // Dynamic label
             $label = $action['label'] ?? ucfirst( $key );
@@ -221,7 +230,7 @@ trait RowActions {
                     esc_url( $url ),
                     esc_attr( $class ),
                     $attrs,
-                    esc_html( $label )
+                    esc_html( self::unbroken( (string) $label ) )
             );
         }
 
@@ -247,7 +256,7 @@ trait RowActions {
                     esc_url( $url ),
                     esc_attr( $class ),
                     $attrs,
-                    esc_html( $action['label'] ?? ucfirst( $key ) )
+                    esc_html( self::unbroken( (string) ( $action['label'] ?? ucfirst( $key ) ) ) )
             );
         }
 
@@ -269,11 +278,21 @@ trait RowActions {
      *
      */
     private function should_add_auto_delete_action( array $actions ): bool {
-        // Don't add if an explicit delete action already exists
-        if ( isset( $actions['delete'] ) ) {
+        // Don't add if an explicit delete action already exists, or one
+        // was declared and its condition left this row without it.
+        if ( isset( $actions['delete'] ) || self::is_builtin_delete( 'delete', $this->config['row_actions']['delete'] ?? null ) ) {
             return false;
         }
 
+        return $this->can_delete();
+    }
+
+    /**
+     * Whether there is a delete callback and the user may use it.
+     *
+     * @return bool
+     */
+    private function can_delete(): bool {
         // Don't add if no delete callback configured
         if ( ! isset( $this->config['callbacks']['delete'] ) || ! is_callable( $this->config['callbacks']['delete'] ) ) {
             return false;
@@ -294,13 +313,16 @@ trait RowActions {
      *
      * Generates a delete action link with nonce and confirmation dialog.
      *
-     * @param int $item_id Item ID to delete.
+     * @param int    $item_id  Item ID to delete.
+     * @param string $question What a declared delete asks, which the server
+     *                         asks again; empty for the stock question.
+     * @param string $label    What a declared delete is called.
      *
      * @return string Delete action link HTML.
      * @since 1.0.0
      *
      */
-    private function build_delete_action( int $item_id ): string {
+    private function build_delete_action( int $item_id, string $question = '', string $label = '' ): string {
         $singular = $this->config['labels']['singular'] ?? 'item';
 
         $delete_url = wp_nonce_url(
@@ -320,11 +342,51 @@ trait RowActions {
                 $singular
         );
 
+        if ( '' !== $question ) {
+            return sprintf(
+                    '<a href="%s" class="delete-link"%s>%s</a>',
+                    esc_url( $delete_url ),
+                    Confirm::onclick( $question ),
+                    esc_html( self::unbroken( '' !== $label ? $label : __( 'Delete', 'sugarcommerce' ) ) )
+            );
+        }
+
         return sprintf(
                 '<a href="%s" class="delete-link" onclick="return confirm(\'%s\')">%s</a>',
                 esc_url( $delete_url ),
                 esc_js( $confirm_message ),
-                esc_html__( 'Delete', 'sugarcommerce' )
+                esc_html( self::unbroken( '' !== $label ? $label : __( 'Delete', 'sugarcommerce' ) ) )
         );
+    }
+
+    /**
+     * An action's label as one piece: its spaces made non-breaking, as core
+     * writes "Quick&nbsp;Edit", so a line of actions in a narrow column
+     * breaks between them and never inside one ("Resend / receipt").
+     *
+     * @param string $label The label.
+     *
+     * @return string
+     */
+    private static function unbroken( string $label ): string {
+        return str_replace( ' ', "\u{00A0}", trim( $label ) );
+    }
+
+    /**
+     * Whether a declared row action is the built-in Delete, declared only to
+     * say when it is offered (`condition`) or what it asks (`confirm`).
+     *
+     * @param string $key    The action's key.
+     * @param mixed  $action Its configuration.
+     *
+     * @return bool
+     */
+    public static function is_builtin_delete( string $key, mixed $action ): bool {
+        return 'delete' === $key
+            && is_array( $action )
+            && ! isset( $action['handler'] )
+            && ! isset( $action['callback'] )
+            && ! isset( $action['url'] )
+            && ! isset( $action['flyout'] );
     }
 }

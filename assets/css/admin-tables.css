@@ -508,6 +508,13 @@ a.column-term:hover {
         margin-top: 6px;
     }
 
+    /* Except in a bar of filters kept on a phone, whose Filter and Clear
+       sit side by side under the controls: stepped down there, Clear stood
+       6px lower than Filter beside it. */
+    .tablenav .actions.sugarcommerce-table-filters > .button + .button {
+        margin-top: 0;
+    }
+
 }
 
 /*
@@ -747,6 +754,28 @@ a.column-term:hover {
 	left: 10px;
 	float: none !important;
 	margin: 0 !important;
+}
+
+/* One thing a row names, as the row's own title: its picture is pinned in
+   the cell's padding as a person's is, so the name, the lines under it and
+   the row's actions start at one edge. Left in the cell's flow, the actions
+   began under the picture at the cell's edge. The library's two sizes: a
+   person's 32px, and the 40px a row that is the thing itself is drawn
+   with. */
+.wp-list-table .column-primary:has(> .sugarcommerce-item > img.sugarcommerce-thumb:first-child) {
+	position: relative;
+	padding-left: 60px;
+}
+
+.wp-list-table .column-primary:has(> .sugarcommerce-item > img.sugarcommerce-thumb-small:first-child) {
+	padding-left: 52px;
+}
+
+.wp-list-table .column-primary > .sugarcommerce-item > img.sugarcommerce-thumb:first-child {
+	position: absolute;
+	top: 9px;
+	left: 10px;
+	margin: 0;
 }
 
 
