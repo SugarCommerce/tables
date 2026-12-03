@@ -118,11 +118,9 @@ final class MonthsTest extends TestCase {
 			[
 				'status'             => 'active',
 				'date_created_query' => [
-					[
-						'after'     => '2026-12-01 00:00:00',
-						'before'    => '2026-12-31 23:59:59',
-						'inclusive' => true,
-					],
+					'after'     => '2026-12-01 00:00:00',
+					'before'    => '2026-12-31 23:59:59',
+					'inclusive' => true,
 				],
 			],
 			Months::narrow( [ 'status' => 'active' ], '202612' )

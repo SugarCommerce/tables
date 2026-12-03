@@ -86,12 +86,12 @@ final class Months {
 			return $query;
 		}
 
+		// One clause, not a list of them: BerlinDB reads a `{column}_query`
+		// as the clause itself, and a list inside it as nothing at all.
 		$query[ $column . '_query' ] = [
-			[
-				'after'     => $bounds[0],
-				'before'    => $bounds[1],
-				'inclusive' => true,
-			],
+			'after'     => $bounds[0],
+			'before'    => $bounds[1],
+			'inclusive' => true,
 		];
 
 		return $query;
