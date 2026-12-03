@@ -254,8 +254,10 @@ trait PageRenderer {
         <h1 class="wp-heading-inline"><?php echo esc_html( $header_title ); ?></h1>
         <?php
 
-        self::render_sync_buttons( $config );
+        // Adding is what the page is for, so it comes first; a sync is the
+        // occasional chore after it.
         self::render_add_button( $config );
+        self::render_sync_buttons( $config );
 
         /*
          * core's subtitle, in core's words and core's place: after the add
