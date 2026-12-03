@@ -71,25 +71,29 @@ trait RowActions {
         // Quick Edit is added here rather than being configured, because a
         // table declaring `quick_edit` fields has already said it wants it --
         // and a set of fields with nothing to open them is a feature that
-        // silently does not exist. Inserted before delete so the destructive
-        // action stays last, which is where core keeps it.
-        if ( InlineEdit::has_quick_edit( $this->config ) ) {
-            $quick = [
-				'inline hide-if-no-js' => sprintf(
-						'<button type="button" class="button-link editinline" aria-label="%s" aria-expanded="false">%s</button>',
-						esc_attr__( 'Quick edit this item inline', 'sugarcommerce' ),
-						esc_html__( 'Quick&nbsp;Edit', 'sugarcommerce' )
-				),
-            ];
+        // silently does not exist.
+        $quick = InlineEdit::has_quick_edit( $this->config )
+                ? [
+                    'inline hide-if-no-js' => sprintf(
+                            '<button type="button" class="button-link editinline" aria-label="%s" aria-expanded="false">%s</button>',
+                            esc_attr__( 'Quick edit this item inline', 'sugarcommerce' ),
+                            esc_html__( 'Quick&nbsp;Edit', 'sugarcommerce' )
+                    ),
+                ]
+                : [];
 
-            $delete = array_intersect_key( $actions, [ 'delete' => true ] );
+        // In core's order: Edit, Quick Edit, then Delete (core's Trash),
+        // then everything else -- View, Preview, an add-on's own -- as the
+        // Posts list has it.
+        $edit   = array_intersect_key( $actions, [ 'edit' => true ] );
+        $delete = array_intersect_key( $actions, [ 'delete' => true ] );
 
-            $actions = array_merge(
-                    array_diff_key( $actions, $delete ),
-                    $quick,
-                    $delete
-            );
-        }
+        $actions = array_merge(
+                $edit,
+                $quick,
+                $delete,
+                array_diff_key( $actions, $edit, $delete )
+        );
 
         /**
          * Filter row actions for a specific table
