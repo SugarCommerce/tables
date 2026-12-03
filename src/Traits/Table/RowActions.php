@@ -82,18 +82,21 @@ trait RowActions {
                 ]
                 : [];
 
-        // In core's order: Edit, Quick Edit, then Delete (core's Trash),
-        // then everything else -- View, Preview, an add-on's own -- as the
-        // Posts list has it.
-        $edit   = array_intersect_key( $actions, [ 'edit' => true ] );
-        $delete = array_intersect_key( $actions, [ 'delete' => true ] );
+        // A list with Quick Edit is a list like Posts, and reads in core's
+        // order: Edit, Quick Edit, Delete (core's Trash), then everything
+        // else -- View, Preview, an add-on's own. A list without it keeps
+        // the order it gave, with Delete last.
+        if ( [] !== $quick ) {
+            $edit   = array_intersect_key( $actions, [ 'edit' => true ] );
+            $delete = array_intersect_key( $actions, [ 'delete' => true ] );
 
-        $actions = array_merge(
-                $edit,
-                $quick,
-                $delete,
-                array_diff_key( $actions, $edit, $delete )
-        );
+            $actions = array_merge(
+                    $edit,
+                    $quick,
+                    $delete,
+                    array_diff_key( $actions, $edit, $delete )
+            );
+        }
 
         /**
          * Filter row actions for a specific table
