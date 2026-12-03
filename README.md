@@ -249,6 +249,24 @@ on a phone for it:
 ],
 ```
 
+## A filter by month
+
+The Posts list's "All dates": every month something on the list was made
+in, newest first, and the list narrowed to the one chosen -- in the site's
+time zone, from a UTC BerlinDB date column.
+
+```php
+use SugarCommerce\Tables\Months;
+
+'filters' => [
+    'm' => Months::filter( $wpdb->prefix . 'shop_products', 'date_created' ),
+],
+```
+
+The value is core's `202612`, under core's `m`. The months are one DISTINCT
+over the column, once a request; the narrowing is a `{column}_query` with
+the month's first and last moments as UTC.
+
 ## What the list says after an action
 
 After a row action, a bulk action, Bulk Edit, Quick Edit or Delete, the list
