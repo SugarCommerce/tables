@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Tables\Sources;
 
+use SugarCommerce\Tables\Months;
 use SugarCommerce\Data\Component;
 use SugarCommerce\Geo\Countries;
 use SugarCommerce\Tables\Support\Row;
@@ -31,6 +32,7 @@ use SugarCommerce\Tables\Support\Row;
  *         'query'    => \MyPlugin\Database\Queries\Order::class,
  *         'statuses' => [ 'complete', 'pending', 'refunded' ],
  *         'filters'  => [ 'country', 'gateway' ],
+ *         'months'   => 'date_created', // optional: `m`, the "All dates" filter
  *     ] ),
  *
  * `query` can also be the table's sugarcommerce/data component --
@@ -260,6 +262,12 @@ final class BerlinDB {
 			$query[ $key ] = sanitize_text_field( (string) $args[ $key ] );
 		}
 
+		// One month's rows: `m`, the "All dates" filter (Months), on the
+		// date column the source names.
+		if ( ! empty( $options['months'] ) && isset( $args['m'] ) && is_scalar( $args['m'] ) ) {
+			$query = Months::narrow( $query, (string) $args['m'], (string) $options['months'] );
+		}
+
 		// One customer's rows: `customer` in the address, which is what
 		// somebody reads, and `customer_id` on the table. A number that
 		// cannot be an id matches nothing: nought would otherwise find every
@@ -446,6 +454,7 @@ final class BerlinDB {
 			'update'       => static fn( int $id, array $columns ): bool => (bool) $query()->update_item( $id, $columns ),
 			'statuses'     => [],
 			'filters'      => [],
+			'months'       => '',
 			'filter_ids'   => [],
 			'search_also'  => [],
 			'search_limit' => 0,

@@ -108,14 +108,11 @@ final class MonthsTest extends TestCase {
 		$this->assertNull( Months::bounds( '' ) );
 	}
 
-	public function test_the_filter_narrows_by_the_column_and_says_all_dates(): void {
+	public function test_the_filter_says_all_dates_and_a_month_narrows_the_query(): void {
 		$filter = Months::filter( 'wp_shop_products', 'date_created' );
 
 		$this->assertSame( 'All dates', $filter['label'] );
 		$this->assertArrayHasKey( '202612', ( $filter['options_callback'] )() );
-
-		$args = [ 'status' => 'active' ];
-		( $filter['apply_callback'] )( $args, '202612' );
 
 		$this->assertSame(
 			[
@@ -128,13 +125,19 @@ final class MonthsTest extends TestCase {
 					],
 				],
 			],
-			$args
+			Months::narrow( [ 'status' => 'active' ], '202612' )
 		);
 
-		// Not a month: nothing narrowed.
-		$args = [];
-		( $filter['apply_callback'] )( $args, 'drop table' );
+		$this->assertSame( [], Months::narrow( [], 'drop table' ), 'Not a month: nothing narrowed.' );
+	}
 
-		$this->assertSame( [], $args );
+	public function test_the_berlindb_source_narrows_by_m_when_told_the_column(): void {
+		$args = [
+			'm'      => '202612',
+			'number' => 20,
+		];
+
+		$this->assertArrayHasKey( 'date_created_query', \SugarCommerce\Tables\Sources\BerlinDB::query_args( $args, [ 'months' => 'date_created' ] ) );
+		$this->assertArrayNotHasKey( 'date_created_query', \SugarCommerce\Tables\Sources\BerlinDB::query_args( $args, [] ), 'Only when asked.' );
 	}
 }

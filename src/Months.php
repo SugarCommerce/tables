@@ -23,6 +23,9 @@ use DateTimeZone;
  *         'm' => Months::filter( $wpdb->prefix . 'shop_products', 'date_created' ),
  *     ],
  *
+ * and, for rows from Sources\BerlinDB, `'months' => 'date_created'` in the
+ * source's options, which turns `m` into the narrowing (narrow()).
+ *
  * The value is the month as core writes it, `202612`, under the same
  * `m` core's lists use. Chosen, the list is narrowed with a BerlinDB
  * `{column}_query`: from the month's first moment to its last, in the
@@ -59,20 +62,39 @@ final class Months {
 		return [
 			'label'            => '' !== $label ? $label : __( 'All dates', 'sugarcommerce' ),
 			'options_callback' => static fn(): array => self::options( $table, $column ),
-			'apply_callback'   => static function ( array &$args, $value ) use ( $column ): void {
-				$bounds = self::bounds( (string) $value );
-
-				if ( null !== $bounds ) {
-					$args[ $column . '_query' ] = [
-						[
-							'after'     => $bounds[0],
-							'before'    => $bounds[1],
-							'inclusive' => true,
-						],
-					];
-				}
-			},
 		];
+	}
+
+	/**
+	 * A query narrowed to a month: BerlinDB's `{column}_query`, from its
+	 * first moment to its last. Unchanged when the value is not a month.
+	 *
+	 * Asked by Sources\BerlinDB for a list whose source names its
+	 * `months` column; another source calls it with what it was handed.
+	 *
+	 * @param array<string, mixed> $query  The query so far.
+	 * @param string               $month  `202612`.
+	 * @param string               $column The date column, UTC.
+	 *
+	 * @return array<string, mixed>
+	 * @since 1.0.0
+	 */
+	public static function narrow( array $query, string $month, string $column = 'date_created' ): array {
+		$bounds = self::bounds( $month );
+
+		if ( null === $bounds ) {
+			return $query;
+		}
+
+		$query[ $column . '_query' ] = [
+			[
+				'after'     => $bounds[0],
+				'before'    => $bounds[1],
+				'inclusive' => true,
+			],
+		];
+
+		return $query;
 	}
 
 	/**

@@ -264,8 +264,10 @@ use SugarCommerce\Tables\Months;
 ```
 
 The value is core's `202612`, under core's `m`. The months are one DISTINCT
-over the column, once a request; the narrowing is a `{column}_query` with
-the month's first and last moments as UTC.
+over the column, once a request. For rows from `Sources\BerlinDB`, name the
+column in its options -- `'months' => 'date_created'` -- and `m` becomes a
+`{column}_query` with the month's first and last moments as UTC; another
+source calls `Months::narrow( $query, $month, $column )` itself.
 
 ## What the list says after an action
 
