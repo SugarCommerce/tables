@@ -19,6 +19,7 @@
     "sugarcommerce/money": "dev-main",
     "sugarcommerce/plugin": "dev-main",
     "sugarcommerce/status-badge": "dev-main",
+    "sugarcommerce/support": "dev-main",
     "sugarcommerce/text": "dev-main"
   },
   "require-dev": {
@@ -77,6 +78,13 @@
     {
       "type": "path",
       "url": "../status-badge",
+      "options": {
+        "symlink": false
+      }
+    },
+    {
+      "type": "path",
+      "url": "../support",
       "options": {
         "symlink": false
       }

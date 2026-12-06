@@ -231,6 +231,12 @@ if ( ! function_exists( 'content_url' ) ) {
 	}
 }
 
+if ( ! function_exists( 'home_url' ) ) {
+	function home_url( $path = '', $scheme = null ) {
+		return 'https://example.test/' . ltrim( (string) $path, '/' );
+	}
+}
+
 if ( ! function_exists( 'site_url' ) ) {
 	function site_url( $path = '', $scheme = null ) {
 		return 'https://example.test/' . ltrim( (string) $path, '/' );

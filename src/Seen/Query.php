@@ -12,6 +12,8 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Tables\Seen;
 
+use SugarCommerce\Data\Sql;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -56,12 +58,19 @@ final class Query {
 		$own = array_map( 'intval', (array) $query['not_in'] );
 
 		if ( [] !== $own ) {
-			$sql   .= ' AND %i NOT IN ( ' . implode( ', ', array_fill( 0, count( $own ), '%d' ) ) . ' )';
+			$sql   .= ' AND %i NOT IN ( ' . Sql::in( $own ) . ' )';
 			$values = array_merge( $values, [ $source['id_column'] ], $own );
 		}
 
 		foreach ( (array) $query['except'] as $column => $not ) {
-			$sql   .= ' AND %i NOT IN ( ' . implode( ', ', array_fill( 0, count( $not ), '%s' ) ) . ' )';
+			$not = array_values( (array) $not );
+
+			// Nothing ruled out is no clause: NOT IN ( NULL ) matches no row.
+			if ( [] === $not ) {
+				continue;
+			}
+
+			$sql   .= ' AND %i NOT IN ( ' . Sql::in( $not, '%s' ) . ' )';
 			$values = array_merge( $values, [ (string) $column ], $not );
 		}
 

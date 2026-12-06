@@ -94,4 +94,51 @@ final class EmptyStateTest extends TestCase {
 
 		$this->assertFalse( $this->shows_empty_state( 4 ) );
 	}
+
+	/**
+	 * The empty state as drawn, with a link to read more.
+	 *
+	 * @param string $url Where the link goes.
+	 *
+	 * @return string
+	 */
+	private function drawn_with_link( string $url ): string {
+		Tables::register(
+			'demo',
+			[
+				'columns'     => [ 'name' => 'Name' ],
+				'empty_state' => [
+					'heading' => 'Nobody yet',
+					'link'    => [
+						'text' => 'Read more',
+						'url'  => $url,
+					],
+				],
+				'callbacks'   => [
+					'get_items'  => static fn(): array => [],
+					'get_counts' => static fn(): array => [ 'total' => 0 ],
+				],
+			]
+		);
+
+		$table = new Table( 'demo', Tables::get_table( 'demo' ) );
+
+		ob_start();
+		( new ReflectionMethod( $table, 'render_empty_state' ) )->invoke( $table );
+
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * A link to another site opens in a new tab; one to this site does not
+	 * -- and a site whose address merely mentions this one's host is
+	 * another site.
+	 */
+	public function test_only_a_link_to_another_site_opens_a_new_tab(): void {
+		$this->assertStringContainsString( 'target="_blank"', $this->drawn_with_link( 'https://docs.other.test/guide' ) );
+		$this->assertStringNotContainsString( 'target="_blank"', $this->drawn_with_link( 'https://example.test/wp-admin/admin.php?page=help' ) );
+		$this->assertStringNotContainsString( 'target="_blank"', $this->drawn_with_link( '/wp-admin/admin.php?page=help' ) );
+		$this->assertStringContainsString( 'target="_blank"', $this->drawn_with_link( 'https://other.test/?from=example.test' ), 'A mention of the host is not the host.' );
+		$this->assertStringContainsString( 'target="_blank"', $this->drawn_with_link( 'https://example.test.other.test/' ) );
+	}
 }

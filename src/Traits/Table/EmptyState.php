@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Tables\Traits\Table;
 
+use SugarCommerce\Support\Site;
 use SugarCommerce\Tables\Support\Columns;
 use SugarCommerce\Tables\Support\FlyoutLink;
 
@@ -175,8 +176,7 @@ trait EmptyState {
             $link = $empty_state['link'] ?? [];
 
             if ( ! empty( $link['text'] ) && ! empty( $link['url'] ) ) :
-                $external = 0 === strpos( (string) $link['url'], 'http' )
-                    && false === strpos( (string) $link['url'], (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+                $external = 0 === strpos( (string) $link['url'], 'http' ) && ! Site::is_own_url( (string) $link['url'] );
                 ?>
                 <p class="list-table-empty-state__link">
                     <a href="<?php echo esc_url( (string) $link['url'] ); ?>"
