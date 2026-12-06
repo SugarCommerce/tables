@@ -518,8 +518,9 @@ a.column-term:hover {
     /* A row opened up is its cells one under another. Core says so for the
        third cell on, taking the first for a tick box -- so in a list with no
        bulk actions the second cell stayed beside the first and squeezed the
-       name to nothing. Every cell after the name, whichever it is. */
-    .wp-list-table tr td.column-primary ~ td {
+       name to nothing. Every cell after the name -- a td, or the th a
+       list draws its name in -- whichever it is. */
+    .wp-list-table tbody tr .column-primary ~ td {
         flex: 0 1 100%;
     }
 
