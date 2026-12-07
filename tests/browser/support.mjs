@@ -2,6 +2,8 @@
  * What the browser tests' pages are built from: WordPress's own admin
  * stylesheets -- from the WordPress this package sits in, or `WP_CORE_DIR`
  * -- and this package's.
+ *
+ * Imported by the specs; not run on its own. Reads `WP_CORE_DIR`.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

@@ -24,6 +24,8 @@ use WP_Screen;
  * for the table's own screen: they are read by core while the page is being
  * built, so registering them any later means registering them for the next
  * request instead of this one.
+ *
+ * @since 1.0.0
  */
 trait ScreenSetup {
 

@@ -23,6 +23,8 @@ use SugarCommerce\Tables\Support\Request;
  * and a table with filters applied cannot use the unfiltered count without
  * showing pages that are not there — which is exactly the bug that had a
  * fourteen-row table reporting three pages and drawing five rows.
+ *
+ * @since 1.0.0
  */
 trait Filtering {
 
@@ -156,6 +158,7 @@ trait Filtering {
      * @param mixed  $filter     Its configuration.
      *
      * @return string The value, or an empty string when there is none to apply.
+     * @since 1.0.0
      */
     private function filter_value( string $filter_key, $filter ): string {
         $value   = Request::text( $filter_key );
@@ -179,6 +182,7 @@ trait Filtering {
      * @param array $filter The filter's configuration.
      *
      * @return array The options, keyed by value.
+     * @since 1.0.0
      */
     private function filter_options( array $filter ): array {
         $options = $filter['options'] ?? null;

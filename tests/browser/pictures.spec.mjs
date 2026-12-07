@@ -9,6 +9,15 @@
  *
  * The same row holds an item's name to two lines, and, opened up on a
  * phone, the customer's avatar clear of the "Customer" beside it.
+ *
+ * Run:
+ *   npm run test:browser
+ *
+ * Environment:
+ *   PHP_BINARY   The PHP that draws the cells (default `php`).
+ *   WP_CORE_DIR  The WordPress whose stylesheets are used (default: the
+ *                one this package sits in).
+ *   PW_CHANNEL   The browser channel (default `chrome`).
  */
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -44,8 +53,8 @@ const page = `<!doctype html><html><head><meta charset="utf-8">
 /**
  * A picture's size, corner and how far down its cell it starts.
  *
- * @param {import('@playwright/test').Page} browser
- * @param {string}                          selector
+ * @param {import('@playwright/test').Page} browser  The page the table is on.
+ * @param {string}                          selector The picture.
  * @return {Promise<Object>} The measurements.
  */
 function measure( browser, selector ) {

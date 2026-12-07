@@ -23,6 +23,8 @@ use SugarCommerce\Tables\SearchFilter;
  * ordering, the search term, whatever the filters are set to — hands them to
  * a callback and formats whatever comes back, which is what lets the same
  * table class sit in front of a custom table, a post type or a remote API.
+ *
+ * @since 1.0.0
  */
 trait QueryBuilder {
 
@@ -252,6 +254,7 @@ trait QueryBuilder {
      * sorts by display_name -- so both spellings are allowed.
      *
      * @return string[]
+     * @since 1.0.0
      */
     private function orderby_whitelist(): array {
         $allowed = [];

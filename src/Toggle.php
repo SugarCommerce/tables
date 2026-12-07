@@ -111,6 +111,7 @@ final class Toggle {
 	 *                     Dashicons name (`star-filled`).
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function heading( string $word, string $icon = 'heroicons-solid:star' ): string {
 		return sprintf(
@@ -128,6 +129,7 @@ final class Toggle {
 	 * @param string $column Column key.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public static function config( array $config, string $column ): ?array {
 		$definition = $config['columns'][ $column ] ?? null;
@@ -182,6 +184,7 @@ final class Toggle {
 	 * @param array $config Table configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function all( array $config ): array {
 		$found = [];
@@ -209,6 +212,7 @@ final class Toggle {
 	 * @param mixed  $row   The row.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function render( string $table, string $key, mixed $row ): string {
 		$config = Tables::get_table( $table );
@@ -223,6 +227,7 @@ final class Toggle {
 	 * @param array $toggle The toggle, filled in.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function capability( array $config, array $toggle ): string {
 		if ( '' !== (string) $toggle['capability'] ) {
@@ -244,6 +249,7 @@ final class Toggle {
 	 * @param mixed  $row    The row.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function cell( string $table, string $column, array $config, mixed $row ): string {
 		$toggle = self::config( $config, $column );
@@ -304,6 +310,7 @@ final class Toggle {
 	 * @param bool  $on     Whether it is on now.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function action( array $toggle, bool $on ): string {
 		$action  = $on ? (string) $toggle['turn_off'] : (string) $toggle['turn_on'];
@@ -320,6 +327,7 @@ final class Toggle {
 	 * @param string $name   The row's name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function label( array $toggle, bool $on, string $name ): string {
 		if ( '' !== (string) $toggle['name'] ) {
@@ -339,6 +347,7 @@ final class Toggle {
 	 * @param mixed $row    The row.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function name( array $toggle, mixed $row ): string {
 		if ( is_callable( $toggle['title'] ) ) {
@@ -369,6 +378,7 @@ final class Toggle {
 	 * @param array  $config Table configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function script_data( string $table, array $config ): array {
 		$data = [];
@@ -411,6 +421,7 @@ final class Toggle {
 	 * @param array  $toggle The toggle.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function request( string $table, string $column, array $toggle ): array {
 		$rest = (array) $toggle['rest'];

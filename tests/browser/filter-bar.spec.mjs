@@ -5,6 +5,14 @@
  * button down under the first to suit; in a bar of search filters, which
  * stays on a phone with each control a line wide, Filter and Clear sit
  * side by side under them, and Clear stood 6px lower than Filter.
+ *
+ * Run:
+ *   npm run test:browser
+ *
+ * Environment:
+ *   WP_CORE_DIR  The WordPress whose stylesheets are used (default: the
+ *                one this package sits in).
+ *   PW_CHANNEL   The browser channel (default `chrome`).
  */
 import { test, expect } from '@playwright/test';
 import { core, ours } from './support.mjs';

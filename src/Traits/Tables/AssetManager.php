@@ -28,6 +28,8 @@ use SugarCommerce\Tables\Support\ScriptConfig;
  * remove, so the enqueue is gated on the screen belonging to a registered
  * table. The dynamic styles are the per-table column widths, which cannot be
  * in a static file because they come from configuration.
+ *
+ * @since 1.0.0
  */
 trait AssetManager {
 

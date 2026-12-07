@@ -21,6 +21,8 @@ use SugarCommerce\Tables\Support\ViewState;
  * the same wrong line -- and the copy that was missed was the one in the
  * search form, which is a different shape and so did not look like the
  * others.
+ *
+ * @since 1.0.0
  */
 trait Urls {
 

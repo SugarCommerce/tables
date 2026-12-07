@@ -85,6 +85,7 @@ final class SearchFilter {
 	 * @param mixed $filter A filter's configuration.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is( mixed $filter ): bool {
 		return is_array( $filter ) && 'search' === ( $filter['type'] ?? '' );
@@ -96,6 +97,7 @@ final class SearchFilter {
 	 * @param mixed $filter A filter's configuration.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function searches( mixed $filter ): bool {
 		return self::is( $filter ) && '' !== (string) ( $filter['source'] ?? '' );
@@ -107,6 +109,7 @@ final class SearchFilter {
 	 * @param array $config Table configuration.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function any( array $config ): bool {
 		foreach ( (array) ( $config['filters'] ?? [] ) as $filter ) {
@@ -124,6 +127,7 @@ final class SearchFilter {
 	 * @param array $config Table configuration.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public static function active( array $config ): array {
 		$active = [];
@@ -146,6 +150,7 @@ final class SearchFilter {
 	 * @param array $config Table configuration.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public static function query_args( array $config ): array {
 		$args = [];
@@ -170,6 +175,7 @@ final class SearchFilter {
 	 * @param string $value  What is chosen.
 	 *
 	 * @return string Not escaped. The value itself when nothing names it.
+	 * @since 1.0.0
 	 */
 	public static function name( array $filter, string $value ): string {
 		$callback = $filter['label_callback'] ?? null;
@@ -210,6 +216,7 @@ final class SearchFilter {
 	 * @param array  $filter The filter.
 	 *
 	 * @return string Escaped markup.
+	 * @since 1.0.0
 	 */
 	public static function control( string $key, array $filter ): string {
 		$value = Request::text( $key );
@@ -261,6 +268,7 @@ final class SearchFilter {
 	 * @param array $config Table configuration.
 	 *
 	 * @return string Escaped markup; empty when no search filter is on.
+	 * @since 1.0.0
 	 */
 	public static function chips( array $config ): string {
 		// A filter drawn as a searchable select shows what is chosen, and
@@ -317,6 +325,7 @@ final class SearchFilter {
 	 * @param array $config Table configuration.
 	 *
 	 * @return array<string, array{0: string, 1: string}> Value and name, by key.
+	 * @since 1.0.0
 	 */
 	public static function chipped_dropdowns( array $config ): array {
 		$on = [];
@@ -349,6 +358,7 @@ final class SearchFilter {
 	 * controller claims its namespace once.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function boot(): void {
 		if ( self::$booted ) {
@@ -364,6 +374,7 @@ final class SearchFilter {
 	 * sugarcommerce/fields' script and stylesheet, for the searchable select.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function enqueue(): void {
 		( new Assets() )->enqueue();

@@ -24,6 +24,8 @@ use SugarCommerce\Tables\Support\FlyoutLink;
  * button. A search that matched nothing is a table that is working correctly,
  * and telling that user to add their first item is telling them the wrong
  * thing — they want the search cleared.
+ *
+ * @since 1.0.0
  */
 trait EmptyState {
 

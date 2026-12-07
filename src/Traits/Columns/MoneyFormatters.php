@@ -27,6 +27,8 @@ use SugarCommerce\Money\Render;
  * is right for pounds and wrong for yen. Guessing it from the number is not
  * possible -- it has to come from the currency, which is what sugarcommerce/money's
  * dataset is for.
+ *
+ * @since 1.0.0
  */
 trait MoneyFormatters {
 

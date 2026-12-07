@@ -7,6 +7,12 @@ import { expect, test } from 'vitest';
 
 import { fields, serialize } from '../../assets/js/lib/form';
 
+/**
+ * A table row holding some markup, on an empty page.
+ *
+ * @param {string} markup What goes in the row's cell.
+ * @return {Element} The row.
+ */
 const row = ( markup ) => {
 	document.body.innerHTML = `<table><tbody><tr id="row"><td>${ markup }</td></tr></tbody></table>`;
 

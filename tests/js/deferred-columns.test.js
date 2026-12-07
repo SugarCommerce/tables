@@ -50,10 +50,19 @@ function page() {
 		);
 }
 
+/**
+ * Tick or untick a column in Screen Options.
+ *
+ * @param {string} column The column's id.
+ */
 const toggle = ( column ) =>
 	document.querySelector( `.hide-column-tog[value="${ column }"]` ).click();
 
 let answer;
+
+/**
+ * Stop the watcher the last test started; nothing before the first.
+ */
 let stop = () => {};
 
 beforeEach( () => {

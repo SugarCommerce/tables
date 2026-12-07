@@ -75,6 +75,7 @@ final class Reorder {
 	 * @param array $config Table configuration.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public static function config( array $config ): ?array {
 		$reorder = $config['reorder'] ?? null;
@@ -124,6 +125,7 @@ final class Reorder {
 	 * @param array $reorder The reorder settings.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function capability( array $config, array $reorder ): string {
 		if ( '' !== (string) $reorder['capability'] ) {
@@ -141,6 +143,7 @@ final class Reorder {
 	 * @param array  $config Table configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function boot( string $table, array $config ): void {
 		if ( null === self::config( $config ) ) {
@@ -167,6 +170,7 @@ final class Reorder {
 	 * @param array $reorder The reorder settings.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function in_order( array $config, array $reorder ): bool {
 		// Reading how a list is sorted, not acting on anything.
@@ -226,6 +230,7 @@ final class Reorder {
 	 * @param int    $offset How many rows come before this page.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function cell( string $table, array $config, mixed $row, int $offset = 0 ): string {
 		$reorder = self::config( $config );
@@ -279,6 +284,7 @@ final class Reorder {
 	 * @param string $table Table id.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function reset( string $table ): void {
 		unset( self::$drawn[ $table ] );
@@ -291,6 +297,7 @@ final class Reorder {
 	 * @param mixed $row     The row.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function name( array $reorder, mixed $row ): string {
 		if ( is_callable( $reorder['title'] ) ) {
@@ -321,6 +328,7 @@ final class Reorder {
 	 * @param array  $ids   The ids, in their new order.
 	 *
 	 * @return array{ok: bool, status: int, data: array<string, mixed>}
+	 * @since 1.0.0
 	 */
 	public static function save( string $table, array $ids ): array {
 		$config  = Tables::get_table( $table );
@@ -364,6 +372,7 @@ final class Reorder {
 	 * @param array $data   What goes back.
 	 *
 	 * @return array{ok: bool, status: int, data: array<string, mixed>}
+	 * @since 1.0.0
 	 */
 	private static function answer( bool $ok, int $status, array $data ): array {
 		return [
@@ -381,6 +390,7 @@ final class Reorder {
 	 * loaded for it. It keeps sortable's classes, which reorder.css styles.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function enqueue(): void {
 		[ $table, $config ] = ToggleRoute::current();

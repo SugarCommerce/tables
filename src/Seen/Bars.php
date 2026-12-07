@@ -32,6 +32,7 @@ final class Bars {
 	 * The stylesheet's handle, named for this copy of the library.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function handle(): string {
 		return Runtime::handle( 'highlights' );
@@ -139,6 +140,7 @@ final class Bars {
 	 * The table whose screen this is, if it lights rows.
 	 *
 	 * @return string Its id, or empty.
+	 * @since 1.0.0
 	 */
 	private static function current(): string {
 		$page = Request::key( 'page' );
@@ -158,6 +160,7 @@ final class Bars {
 	 * @param string $hex `#rrggbb` or `#rgb`.
 	 *
 	 * @return string `#rrggbb`.
+	 * @since 1.0.0
 	 */
 	private static function tint( string $hex ): string {
 		$hex = ltrim( $hex, '#' );

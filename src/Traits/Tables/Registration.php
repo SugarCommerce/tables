@@ -34,6 +34,8 @@ use SugarCommerce\Tables\ToggleRoute;
  * Everything happens once, at registration, rather than each time a page
  * draws: the request that presses a button is never the request that rendered
  * it, so anything decided at render time is not there when it is needed.
+ *
+ * @since 1.0.0
  */
 trait Registration {
 

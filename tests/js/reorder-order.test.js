@@ -31,6 +31,13 @@ beforeEach( () => {
 	initReorder( parts.list, { config: CONFIG, apiFetch, speak } );
 } );
 
+/**
+ * Press a key on an element.
+ *
+ * @param {Element} target Where the key is pressed.
+ * @param {string}  name   The key, such as `ArrowDown`.
+ * @return {boolean} False when the press was cancelled.
+ */
 const key = ( target, name ) =>
 	target.dispatchEvent(
 		new window.KeyboardEvent( 'keydown', {
@@ -40,6 +47,12 @@ const key = ( target, name ) =>
 		} )
 	);
 
+/**
+ * A row's drag handle.
+ *
+ * @param {number} index The row's place in the list, from 0.
+ * @return {Element} The handle.
+ */
 const handle = ( index ) =>
 	parts.list.children[ index ].querySelector(
 		'.sugarcommerce-reorder__handle'

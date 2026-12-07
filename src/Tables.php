@@ -45,8 +45,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class Tables
- *
  * Static manager class for admin table registration and rendering.
  *
  * ## Basic Usage

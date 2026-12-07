@@ -334,6 +334,7 @@ final class Highlights {
 	 * @param string $state    The state.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function class_name( string $table_id, string $state ): string {
 		$prefix = sanitize_html_class( (string) ( Seen::get( $table_id )['highlights']['class'] ?? '' ) );
@@ -348,6 +349,7 @@ final class Highlights {
 	 * @param array<string, mixed> $config   The list.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private static function built_in( string $table_id, array $config ): array {
 		if ( ! $config['on'] ) {

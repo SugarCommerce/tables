@@ -25,6 +25,8 @@ use WP_Term;
  *
  * A row that no longer resolves prints what it has rather than a blank. A
  * deleted user is still a fact about the row.
+ *
+ * @since 1.0.0
  */
 trait RelationFormatters {
 

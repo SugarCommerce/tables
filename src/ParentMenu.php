@@ -27,8 +27,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class ParentMenu
- *
  * Static manager for registering parent-only admin menu pages.
  *
  * ## Basic Usage

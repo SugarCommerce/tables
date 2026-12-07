@@ -25,6 +25,8 @@ use SugarCommerce\Tables\Support\Row;
  *
  * Here and not in the static formatters because each wants the table: its
  * panels, its id for the hooks, and whose date preference it reads.
+ *
+ * @since 1.0.0
  */
 trait CellRenderer {
 

@@ -28,6 +28,8 @@ use SugarCommerce\Tables\Table;
  * The capability is checked against the rows being processed, not against the
  * buttons being drawn. Enforcing it only where the menu is built leaves the
  * endpoint open to anyone who can post to it.
+ *
+ * @since 1.0.0
  */
 trait BulkProcessing {
 
@@ -221,6 +223,7 @@ trait BulkProcessing {
      * @param array              $redirect_args What the callback returned.
      *
      * @return array
+     * @since 1.0.0
      */
     private static function bulk_notice_args( array $config, string $action, array $action_config, array $items, array $names, array $redirect_args ): array {
         if ( isset( $action_config['notice'] ) && ! isset( $action_config['messages'] ) ) {

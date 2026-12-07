@@ -21,6 +21,8 @@ use SugarCommerce\Tables\ListDate;
  * In the site's own date format rather than a hardcoded one: a column that
  * prints American dates on a site configured for British ones is wrong twelve
  * days a month and plausible the rest of the time.
+ *
+ * @since 1.0.0
  */
 trait DateFormatters {
 

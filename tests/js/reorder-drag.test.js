@@ -65,6 +65,11 @@ function pickUp( index, to, extra = {} ) {
 const letGo = ( at, type = 'pointerup', extra = {} ) =>
 	window.dispatchEvent( pointer( type, at, extra ) );
 
+/**
+ * The row that holds a dragged row's place.
+ *
+ * @return {Element|null} The placeholder, or null when nothing is dragged.
+ */
 const placeholder = () =>
 	parts.list.querySelector( 'tr.sugarcommerce-reorder-placeholder' );
 

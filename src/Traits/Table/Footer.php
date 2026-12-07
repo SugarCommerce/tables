@@ -34,6 +34,8 @@ namespace SugarCommerce\Tables\Traits\Table;
  *
  * The library never sums anything: it does not know the data. It asks once
  * per request, only when the view has rows, and remembers the answer.
+ *
+ * @since 1.0.0
  */
 trait Footer {
 
@@ -95,6 +97,7 @@ trait Footer {
      * filter is not added up for a cell that is never drawn.
      *
      * @return array<string, callable>
+     * @since 1.0.0
      */
     private function footer_callbacks(): array {
         $callbacks = [];

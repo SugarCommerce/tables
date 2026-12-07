@@ -260,6 +260,7 @@ final class Seen {
 	 * @param string $table_id The table's id.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function listen( string $table_id ): void {
 		$list = self::$lists[ $table_id ];
@@ -295,6 +296,7 @@ final class Seen {
 	 * @param int    $args     How many arguments it takes.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function hook( string $hook, string $method, int $priority, int $args = 1 ): void {
 		$key = $hook . '|' . $method;
@@ -481,6 +483,7 @@ final class Seen {
 	 * @param string $prefix   What the action's name begins with, before the table.
 	 *
 	 * @return string The table id; empty when it is not one of these.
+	 * @since 1.0.0
 	 */
 	private static function named( $table_id, string $prefix ): string {
 		if ( is_string( $table_id ) && isset( self::$lists[ $table_id ] ) ) {

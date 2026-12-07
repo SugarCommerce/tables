@@ -27,6 +27,8 @@ use SugarCommerce\Tables\Support\ScriptConfig;
  * The heading, the badge, the add button, the search banner — everything core
  * does not draw for you, in core's own markup so that a table from this
  * library is indistinguishable from one WordPress ships.
+ *
+ * @since 1.0.0
  */
 trait PageRenderer {
 

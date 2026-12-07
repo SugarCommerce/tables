@@ -55,6 +55,7 @@ final class Routes {
 	 * @param string $route `reorder`, `quick-edit` or `hidden-columns`.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function path( string $table, string $route ): string {
 		return Runtime::rest_namespace() . '/' . sanitize_key( $table ) . '/' . $route;
@@ -67,6 +68,7 @@ final class Routes {
 	 * @param string $table Table id.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function boot( string $table ): void {
 		self::$tables[ $table ] = true;
@@ -84,6 +86,7 @@ final class Routes {
 	 * Register each table's routes, for what it does.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function register_routes(): void {
 		foreach ( array_keys( self::$tables ) as $table ) {
@@ -175,6 +178,7 @@ final class Routes {
 	 * @param string $table Table id.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function may_reorder( string $table ): bool {
 		$config  = Tables::get_table( $table );
@@ -190,6 +194,7 @@ final class Routes {
 	 * @param string $table Table id.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function may_quick_edit( string $table ): bool {
 		$config = Tables::get_table( $table );
@@ -203,6 +208,7 @@ final class Routes {
 	 * @param string $table Table id.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function may_view( string $table ): bool {
 		$config = Tables::get_table( $table );
@@ -217,6 +223,7 @@ final class Routes {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function reorder( string $table, WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$answer = Reorder::save( $table, array_map( 'absint', (array) $request->get_param( 'ids' ) ) );
@@ -240,6 +247,7 @@ final class Routes {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function quick_edit( string $table, WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$input  = (array) $request->get_body_params() + (array) $request->get_json_params();
@@ -274,6 +282,7 @@ final class Routes {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function hidden_columns( string $table, WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$config = (array) Tables::get_table( $table );

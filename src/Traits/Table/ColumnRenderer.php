@@ -35,6 +35,8 @@ use SugarCommerce\Tables\Tables;
  *
  * Everything here escapes. A list table prints hundreds of cells straight out
  * of a database row, and one that does not escape is one XSS per column.
+ *
+ * @since 1.0.0
  */
 trait ColumnRenderer {
 

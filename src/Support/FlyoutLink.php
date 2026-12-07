@@ -133,6 +133,7 @@ final class FlyoutLink {
 	 * @param string $relative The class after `SugarCommerce\`.
 	 *
 	 * @return class-string|null
+	 * @since 1.0.0
 	 */
 	private static function sibling( string $relative ): ?string {
 		$class = Build::sibling( __NAMESPACE__, 3, $relative );

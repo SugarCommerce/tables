@@ -138,6 +138,7 @@ final class Person {
 	 * @param string $title What the link says.
 	 *
 	 * @return string Escaped markup.
+	 * @since 1.0.0
 	 */
 	private static function link( array $parts, string $title ): string {
 		if ( '' !== (string) ( $parts['link'] ?? '' ) ) {
@@ -174,6 +175,7 @@ final class Person {
 	 * @param string $name  Their name.
 	 *
 	 * @return string Escaped markup.
+	 * @since 1.0.0
 	 */
 	private static function avatar( array $parts, string $email, string $name ): string {
 		$avatar = $parts['avatar'] ?? null;

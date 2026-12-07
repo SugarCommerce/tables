@@ -26,6 +26,8 @@ namespace SugarCommerce\Tables\Support;
  * first row with a stack trace where the list should be, and only tables
  * whose rows happened to be objects worked. Nothing documented the
  * restriction, because nothing intended it.
+ *
+ * @since 1.0.0
  */
 final class Row {
 
@@ -40,6 +42,7 @@ final class Row {
 	 * @param mixed  $fallback Returned when the row has no such field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public static function get( mixed $item, string $field, mixed $fallback = null ): mixed {
 		if ( is_object( $item ) ) {
@@ -70,6 +73,7 @@ final class Row {
 	 * @param string $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function has( mixed $item, string $field ): bool {
 		if ( is_object( $item ) ) {
@@ -88,6 +92,7 @@ final class Row {
 	 * @param mixed $item The row.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	public static function id( mixed $item ): int {
 		return (int) self::get( $item, 'id', 0 );

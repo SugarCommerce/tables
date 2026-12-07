@@ -30,8 +30,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class Columns
- *
  * Provides automatic column value formatting based on column names and value types.
  *
  * @since 1.0.0
@@ -202,6 +200,7 @@ class Columns {
 	 *                            - '_filter_url' (string)       Explicit URL override for customer link.
 	 *
 	 * @return string Formatted HTML.
+	 * @since 1.0.0
 	 */
 	public static function auto_format(
 		string $column_name,
@@ -261,6 +260,7 @@ class Columns {
 	 * @param array $styles Custom status => badge type mappings.
 	 *
 	 * @return StatusBadge
+	 * @since 1.0.0
 	 */
 	private static function get_badge( array $styles = [] ): StatusBadge {
 		$key = empty( $styles ) ? '_default' : md5( serialize( $styles ) );
@@ -285,6 +285,7 @@ class Columns {
 	 * @param string $column_name Column name.
 	 *
 	 * @return string|null Column type or null.
+	 * @since 1.0.0
 	 */
 	public static function detect_type( string $column_name ): ?string {
 		foreach ( self::$column_types as $type => $rules ) {
@@ -303,6 +304,7 @@ class Columns {
 	 * @param array  $rules Match rules (exact, prefix, suffix, contains).
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function matches_rules( string $name, array $rules ): bool {
 		foreach ( $rules as $match_type => $values ) {
@@ -333,6 +335,7 @@ class Columns {
 	 * @param string $type        Type to check against.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_type( string $column_name, string $type ): bool {
 		return self::detect_type( $column_name ) === $type;
@@ -352,6 +355,7 @@ class Columns {
 	 * @param mixed $value Value to check.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_empty( $value ): bool {
 		return Display::is_empty( $value );
@@ -365,6 +369,7 @@ class Columns {
 	 * Format empty value
 	 *
 	 * @return string Empty placeholder HTML.
+	 * @since 1.0.0
 	 */
 	public static function render_empty(): string {
 		return Display::placeholder();
@@ -406,6 +411,7 @@ class Columns {
 	 * @param string[] $methods Method names to try in order.
 	 *
 	 * @return string|null First non-empty result or null.
+	 * @since 1.0.0
 	 */
 	private static function resolve_method( $subject, array $methods ): ?string {
 		if ( ! is_object( $subject ) ) {

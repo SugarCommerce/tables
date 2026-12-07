@@ -31,6 +31,8 @@ use SugarCommerce\Tables\Support\ViewState;
  * Every path checks the capability the table declared for it and a nonce
  * named for the action and the row. A row action is a link, so without both
  * it is a URL anyone can be talked into visiting.
+ *
+ * @since 1.0.0
  */
 trait ActionProcessing {
 
@@ -429,6 +431,7 @@ trait ActionProcessing {
      * @param int   $item_id The row.
      *
      * @return mixed The row, or null when there is none to be had.
+     * @since 1.0.0
      */
     private static function row( array $config, int $item_id ): mixed {
         $get = $config['callbacks']['get_item'] ?? null;

@@ -60,6 +60,7 @@ final class ToggleRoute {
 	 * @param string $table Table id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function path( string $table ): string {
 		return Runtime::rest_namespace() . '/' . sanitize_key( $table ) . '/toggle';
@@ -76,6 +77,7 @@ final class ToggleRoute {
 	 * @param array  $config Table configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function boot( string $table, array $config ): void {
 		$toggles = Toggle::all( $config );
@@ -104,6 +106,7 @@ final class ToggleRoute {
 	 * Register each table's route.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function register_routes(): void {
 		foreach ( array_keys( self::$tables ) as $table ) {
@@ -143,6 +146,7 @@ final class ToggleRoute {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function reply( string $table, WP_REST_Request $request ) {
 		$answer = self::save(
@@ -175,6 +179,7 @@ final class ToggleRoute {
 	 * @param bool   $on     What it was asked to be.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
+	 * @since 1.0.0
 	 */
 	public static function save( string $table, string $column, int $id, bool $on ): array {
 		$config = Tables::get_table( $table );
@@ -235,6 +240,7 @@ final class ToggleRoute {
 	 * @param string $message Why.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
+	 * @since 1.0.0
 	 */
 	private static function refused( int $status, string $message ): array {
 		return [
@@ -250,6 +256,7 @@ final class ToggleRoute {
 	 * for the reason FlyoutLink gives.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function enqueue(): void {
 		[ $table, $config ] = self::current();
@@ -275,6 +282,7 @@ final class ToggleRoute {
 	 * The table on this screen, if it is one of ours.
 	 *
 	 * @return array{0: string|null, 1: array|null}
+	 * @since 1.0.0
 	 */
 	public static function current(): array {
 		$page = Request::text( 'page' );

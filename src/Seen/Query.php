@@ -113,6 +113,7 @@ final class Query {
 	 * @param mixed $value The value.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function placeholder( $value ): string {
 		return is_int( $value ) || is_bool( $value ) ? '%d' : '%s';

@@ -24,6 +24,8 @@ use SugarCommerce\StatusBadge\StatusBadge;
  *
  * A count of nought is a count, not an absence: printing a dash there says
  * the column failed to load rather than that the answer is none.
+ *
+ * @since 1.0.0
  */
 trait StatusFormatters {
 
@@ -146,6 +148,7 @@ trait StatusFormatters {
 	 * @param string $color The candidate.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_css_color( string $color ): bool {
 		if ( sanitize_hex_color( $color ) ) {

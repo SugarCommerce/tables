@@ -56,6 +56,7 @@ final class InlineEdit {
 	 * @param array $config Table configuration.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function has_bulk_edit( array $config ): bool {
 		return self::declares( $config );
@@ -79,6 +80,7 @@ final class InlineEdit {
 	 * @param array<string, scalar> $values  Current value per field name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function inline_data( int $item_id, string $title, array $values = [] ): string {
 		$fields = sprintf( '<div class="row_title">%s</div>', esc_html( $title ) );
@@ -100,6 +102,7 @@ final class InlineEdit {
 	 * @param array $config Table configuration.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function has_quick_edit( array $config ): bool {
 		return self::declares( $config );
@@ -111,6 +114,7 @@ final class InlineEdit {
 	 * @param array $config Table configuration.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function declares( array $config ): bool {
 		foreach ( [ 'quick_edit', 'bulk_edit' ] as $key ) {
@@ -135,6 +139,7 @@ final class InlineEdit {
 	 * @param string $which    'quick_edit' or 'bulk_edit'.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function fields( string $table_id, array $config, string $which ): array {
 		$fields = $config[ $which ] ?? [];
@@ -180,6 +185,7 @@ final class InlineEdit {
 	 * @param array $config Table configuration.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function title_label( array $config ): string {
 		$column = $config['columns'][ $config['primary_column'] ?? '' ] ?? null;
@@ -203,6 +209,7 @@ final class InlineEdit {
 	 * @param bool   $bulk     Whether this is the bulk row.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function render_field( string $name, array $field, bool $bulk ): void {
 		$options = (array) ( $field['options'] ?? [] );
@@ -248,6 +255,7 @@ final class InlineEdit {
 	 * @param int    $columns  How many columns the table has.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function render_inline_rows( string $table_id, array $config, int $columns ): void {
 		$has_bulk  = self::has_bulk_edit( $config );

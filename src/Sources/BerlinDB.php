@@ -424,6 +424,7 @@ final class BerlinDB {
 	 * @param array $options As for callbacks().
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function scope( array $options ): array {
 		$scope = $options['scope'] ?? [];
@@ -438,6 +439,7 @@ final class BerlinDB {
 	 * @param array $options As for callbacks().
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function resolve( array $options ): array {
 		$class = (string) ( self::query_class( $options['query'] ?? '' ) ?? '' );
@@ -485,6 +487,7 @@ final class BerlinDB {
 	 * @param mixed $source A class name, a component, or anything else.
 	 *
 	 * @return string|null Null when it names no class: a callable, say.
+	 * @since 1.0.0
 	 */
 	private static function query_class( mixed $source ): ?string {
 		if ( $source instanceof Component ) {

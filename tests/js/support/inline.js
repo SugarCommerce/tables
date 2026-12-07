@@ -32,6 +32,12 @@ export const rowMarkup = ( row ) => `
 		<td class="column-notes hidden">-</td>
 	</tr>`;
 
+/**
+ * The labels checklist, as the quick or the bulk editor draws it.
+ *
+ * @param {boolean} bulk Whether it is the bulk editor's.
+ * @return {string} Its markup.
+ */
 const CHECKLIST = ( bulk ) => `
 	<fieldset class="inline-edit-col-center inline-edit-categories"><div class="inline-edit-col">
 		<input type="hidden" name="labels[]" value="" />

@@ -43,6 +43,7 @@ final class InlineChecklist {
 	 * @param array $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is( array $field ): bool {
 		return 'checklist' === ( $field['type'] ?? '' );
@@ -62,6 +63,7 @@ final class InlineChecklist {
 	 * @param string $name  The field's name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function row_value( array $field, $item, string $name ): string {
 		$value = isset( $field['value'] ) && is_callable( $field['value'] )
@@ -92,6 +94,7 @@ final class InlineChecklist {
 	 * @param bool                 $bulk   Whether this is the bulk row.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function render( array $fields, bool $bulk ): void {
 		$fields = array_filter( $fields, static fn( $field ): bool => [] !== (array) ( $field['options'] ?? [] ) );
@@ -131,6 +134,7 @@ final class InlineChecklist {
 	 * @param array  $source The request.
 	 *
 	 * @return array<int, string>|null Option keys, as strings.
+	 * @since 1.0.0
 	 */
 	public static function submitted( array $field, string $name, array $source ): ?array {
 		if ( ! isset( $source[ $name ] ) || ! is_array( $source[ $name ] ) ) {
@@ -156,6 +160,7 @@ final class InlineChecklist {
 	 *
 	 * @return array{add: array<int, string>, remove: array<int, string>}|null
 	 *         Option keys as strings; null when the field did not post.
+	 * @since 1.0.0
 	 */
 	public static function bulk_submitted( array $field, string $name, array $source ): ?array {
 		$checked = self::submitted( $field, $name, $source );
@@ -180,6 +185,7 @@ final class InlineChecklist {
 	 * @param array $submitted What came in.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	private static function offered( array $field, array $submitted ): array {
 		$submitted = array_map(

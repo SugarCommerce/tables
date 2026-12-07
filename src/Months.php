@@ -202,6 +202,7 @@ final class Months {
 	 * @param string $month `202612`.
 	 *
 	 * @return DateTimeImmutable|null
+	 * @since 1.0.0
 	 */
 	private static function first_day( string $month ): ?DateTimeImmutable {
 		if ( ! preg_match( '/^(\d{4})(\d{2})$/', $month, $parts ) || (int) $parts[2] < 1 || (int) $parts[2] > 12 ) {
@@ -215,6 +216,7 @@ final class Months {
 	 * The site's time zone.
 	 *
 	 * @return DateTimeZone
+	 * @since 1.0.0
 	 */
 	private static function zone(): DateTimeZone {
 		return function_exists( 'wp_timezone' ) ? wp_timezone() : new DateTimeZone( 'UTC' );

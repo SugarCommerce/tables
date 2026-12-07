@@ -33,6 +33,10 @@ let page;
 let editor;
 let post;
 let speak;
+
+/**
+ * Unbind the editor the last setUp() bound; nothing before the first.
+ */
 let unbind = () => {};
 
 /**
@@ -54,11 +58,30 @@ function setUp( answer = { text: '' } ) {
 	unbind = bindEditor( document.querySelector( '.wrap' ), editor );
 }
 
+/**
+ * Press a row's Quick Edit link.
+ *
+ * @param {string} id The row's id.
+ */
 const open = ( id ) =>
 	document.querySelector( `#item-${ id } .editinline` ).click();
 
+/**
+ * A row's Quick Edit editor.
+ *
+ * @param {string} id The row's id.
+ * @return {Element|null} The editor, or null while it is closed.
+ */
 const quick = ( id ) => document.getElementById( 'edit-' + id );
 
+/**
+ * Press a key on an element.
+ *
+ * @param {Element} target Where the key is pressed.
+ * @param {string}  type   keydown or keyup.
+ * @param {string}  name   The key, such as `Escape`.
+ * @return {KeyboardEvent} The event, to see whether it was cancelled.
+ */
 const key = ( target, type, name ) => {
 	const event = new window.KeyboardEvent( type, {
 		key: name,
@@ -71,6 +94,11 @@ const key = ( target, type, name ) => {
 	return event;
 };
 
+/**
+ * Wait out the editor's fade.
+ *
+ * @return {Promise<void>} Settles once it has gone.
+ */
 const fade = () => new Promise( ( resolve ) => setTimeout( resolve, 450 ) );
 
 beforeEach( () => setUp() );

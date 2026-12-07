@@ -22,6 +22,8 @@ use SugarCommerce\Tables\HiddenColumns;
  * meets a per-table configuration — and the primary column has to be decided
  * here too, because core hangs the row actions off it and silently picks the
  * first one if nobody says otherwise.
+ *
+ * @since 1.0.0
  */
 trait ColumnDefinitions {
 

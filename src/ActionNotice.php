@@ -82,6 +82,7 @@ final class ActionNotice {
 	 * @param mixed $item   The row.
 	 *
 	 * @return string Plain text.
+	 * @since 1.0.0
 	 */
 	public static function name( array $config, mixed $item ): string {
 		$name    = '';
@@ -116,6 +117,7 @@ final class ActionNotice {
 	 * @param array<int> $ids    The rows.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	public static function names( array $config, array $ids ): array {
 		$get   = $config['callbacks']['get_item'] ?? null;
@@ -141,6 +143,7 @@ final class ActionNotice {
 	 * @param array<int> $ids    The rows.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	public static function names_before( array $config, array $ids ): array {
 		return count( $ids ) <= self::FEW ? self::names( $config, $ids ) : [];
@@ -154,6 +157,7 @@ final class ActionNotice {
 	 * @param mixed  $action_config The action's own configuration.
 	 *
 	 * @return array|callable|null
+	 * @since 1.0.0
 	 */
 	public static function messages( array $config, string $action, mixed $action_config = null ): mixed {
 		if ( is_array( $action_config ) && isset( $action_config['messages'] ) ) {
@@ -171,6 +175,7 @@ final class ActionNotice {
 	 * @param array|callable|null  $messages The wording.
 	 *
 	 * @return array{message: string, type: string}|null Null for nothing to say.
+	 * @since 1.0.0
 	 */
 	public static function compose( array $config, array $outcome, mixed $messages ): ?array {
 		$ids    = array_map( 'intval', (array) ( $outcome['ids'] ?? [] ) );
@@ -245,6 +250,7 @@ final class ActionNotice {
 	 * @param array<string, mixed> $words  The consumer's wording.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function done( array $config, string $kind, array $done, array $names, array $words ): string {
 		$count   = count( $done );
@@ -299,6 +305,7 @@ final class ActionNotice {
 	 * @param array<string, mixed> $words  The consumer's wording.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function failures( array $failed, array $names, array $words ): string {
 		$why = [];
@@ -327,6 +334,7 @@ final class ActionNotice {
 	 * @param array<int, string> $items The names.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function listed( array $items ): string {
 		$items = array_values( $items );
@@ -347,6 +355,7 @@ final class ActionNotice {
 	 * @param array{message: string, type: string} $notice The sentence.
 	 *
 	 * @return string The token.
+	 * @since 1.0.0
 	 */
 	public static function store( array $notice ): string {
 		$token = bin2hex( random_bytes( 8 ) );
@@ -362,6 +371,7 @@ final class ActionNotice {
 	 * @param string $token The token.
 	 *
 	 * @return array{message: string, type: string}|null
+	 * @since 1.0.0
 	 */
 	public static function take( string $token ): ?array {
 		if ( 1 !== preg_match( '/^[a-f0-9]{16}$/', $token ) ) {
@@ -383,6 +393,7 @@ final class ActionNotice {
 	 * @param array|callable|null $messages The wording.
 	 *
 	 * @return array<string, string> `[ '_notice' => token ]`, or empty.
+	 * @since 1.0.0
 	 */
 	public static function redirect_args( array $config, array $outcome, mixed $messages ): array {
 		$notice = self::compose( $config, $outcome, $messages );
@@ -396,6 +407,7 @@ final class ActionNotice {
 	 * @param array{message: string, type: string} $notice The sentence.
 	 *
 	 * @return string Markup, the message escaped.
+	 * @since 1.0.0
 	 */
 	public static function render( array $notice ): string {
 		$type = in_array( $notice['type'] ?? '', [ 'success', 'warning', 'error', 'info' ], true ) ? $notice['type'] : 'success';
@@ -418,6 +430,7 @@ final class ActionNotice {
 	 * @param string $token The token.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function key( string $token ): string {
 		return Runtime::key( 'notice_' . get_current_user_id() . '_' . $token );

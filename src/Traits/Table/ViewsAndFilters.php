@@ -23,6 +23,8 @@ use SugarCommerce\Tables\SearchFilter;
  * coming from the table's own callback rather than from counting the rows on
  * this page. Filters are whatever selects the table declared, rendered into
  * core's tablenav so they sit where every other list table puts them.
+ *
+ * @since 1.0.0
  */
 trait ViewsAndFilters {
 

@@ -42,6 +42,7 @@ final class ViewState {
 	 * @param array $config Table configuration.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public static function keys( array $config ): array {
 		$keys = [ 'status', 's' ];
@@ -68,6 +69,7 @@ final class ViewState {
 	 *                                     not exist in it.
 	 *
 	 * @return array<string, string|int>
+	 * @since 1.0.0
 	 */
 	public static function from( array $config, array $source, bool $paged = true ): array {
 		$view = [];
@@ -117,6 +119,7 @@ final class ViewState {
 	 * @param array $config Table configuration.
 	 *
 	 * @return array<string, string|int>
+	 * @since 1.0.0
 	 */
 	public static function before_action( array $config ): array {
 		$referer = function_exists( 'wp_get_referer' ) ? wp_get_referer() : false;

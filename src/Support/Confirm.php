@@ -27,6 +27,8 @@ namespace SugarCommerce\Tables\Support;
  *
  * The answer is not a secret. The nonce is what stops a forged request;
  * this stops a slip.
+ *
+ * @since 1.0.0
  */
 final class Confirm {
 
@@ -43,6 +45,7 @@ final class Confirm {
 	 * @param mixed $item    The row.
 	 *
 	 * @return string Plain text; empty for an action that does not ask.
+	 * @since 1.0.0
 	 */
 	public static function question( mixed $confirm, mixed $item ): string {
 		if ( empty( $confirm ) ) {
@@ -62,6 +65,7 @@ final class Confirm {
 	 * @param string $question What to ask.
 	 *
 	 * @return string An attribute with a leading space, escaped; empty for no question.
+	 * @since 1.0.0
 	 */
 	public static function onclick( string $question ): string {
 		if ( '' === $question ) {
@@ -81,6 +85,7 @@ final class Confirm {
 	 * Whether the request carries the answer.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function given(): bool {
 		return '1' === Request::text( self::ARG );
@@ -97,6 +102,7 @@ final class Confirm {
 	 *                                        `item`, `_wpnonce`.
 	 *
 	 * @return void Never returns.
+	 * @since 1.0.0
 	 */
 	public static function ask( string $question, string $label, string $back, array $args ): void {
 		$url = add_query_arg( array_map( 'rawurlencode', $args + [ self::ARG => '1' ] ), $back );

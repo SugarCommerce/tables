@@ -61,6 +61,7 @@ final class InlineEditSave {
 	 * @param array  $config   Table configuration.
 	 *
 	 * @return int How many rows were edited, 0 if nothing was.
+	 * @since 1.0.0
 	 */
 	public static function process_bulk_edit( string $table_id, array $config ): int {
 		if ( ! InlineEdit::has_bulk_edit( $config ) || ! isset( $_REQUEST['bulk_edit'] ) ) {
@@ -256,6 +257,7 @@ final class InlineEditSave {
 	 * rows' names as they were before.
 	 *
 	 * @return array{ids: array<int>, values: array<string, mixed>, names: array<int, string>}
+	 * @since 1.0.0
 	 */
 	public static function last_bulk_edit(): array {
 		return self::$last_bulk_edit;
@@ -273,6 +275,7 @@ final class InlineEditSave {
 	 * @param array<int, string> $names   Its name, read before.
 	 *
 	 * @return array|null
+	 * @since 1.0.0
 	 */
 	private static function notice( array $config, int $item_id, array $values, array $names ): ?array {
 		return ActionNotice::compose(
@@ -300,6 +303,7 @@ final class InlineEditSave {
 	 * @param array $config Table configuration.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function edit_capability( array $config ): string {
 		return (string) ( $config['capabilities']['edit'] ?? $config['capability'] ?? 'manage_options' );
@@ -313,6 +317,7 @@ final class InlineEditSave {
 	 * @param int    $item_id  The row.
 	 *
 	 * @return string The row's markup, or nothing without a get_item callback.
+	 * @since 1.0.0
 	 */
 	private static function saved_row( string $table_id, array $config, int $item_id ): string {
 		$get = $config['callbacks']['get_item'] ?? null;
@@ -358,6 +363,7 @@ final class InlineEditSave {
 	 * @param string $submitted What came in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function accepts( array $field, string $submitted ): bool {
 		$options = (array) ( $field['options'] ?? [] );

@@ -11,6 +11,14 @@
  * package sits in, or in `WP_CORE_DIR` -- with the same row on each: a
  * Posts row under core's styles alone, and the row a table here draws
  * under this package's stylesheet as well.
+ *
+ * Run:
+ *   npm run test:browser
+ *
+ * Environment:
+ *   WP_CORE_DIR  The WordPress whose stylesheets are used (default: the
+ *                one this package sits in).
+ *   PW_CHANNEL   The browser channel (default `chrome`).
  */
 import { test, expect } from '@playwright/test';
 import { core, ours } from './support.mjs';
@@ -27,7 +35,7 @@ const actions =
 /**
  * A list table's page, as the admin draws it.
  *
- * @param {Object}   page
+ * @param {Object}   page         What the page is drawn with.
  * @param {string}   page.body    The body's classes.
  * @param {string}   page.table   The table's classes.
  * @param {string}   page.primary The primary column's classes.
@@ -86,8 +94,8 @@ const pages = {
  * The first row's height and its actions' state: at rest, pointed at, and
  * with the keyboard on its first action.
  *
- * @param {import('@playwright/test').Page} page
- * @param {string}                          html
+ * @param {import('@playwright/test').Page} page The browser page.
+ * @param {string}                          html The page to draw.
  * @return {Promise<Object>} Heights and whether the actions were shown.
  */
 async function measure( page, html ) {

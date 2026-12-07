@@ -44,8 +44,6 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 
 
 /**
- * Class Table
- *
  * Dynamic table class that extends WP_List_Table based on configuration.
  *
  * ## Usage
@@ -165,10 +163,8 @@ class Table extends WP_List_Table {
     private int $per_page;
 
     /**
-     * Constructor
-     *
-     * Initializes the table with configuration and sets up the parent
-     * WP_List_Table with appropriate labels.
+     * Set the table up with its configuration, and the parent
+     * WP_List_Table with its labels.
      *
      * @param string $id     Unique table identifier used in hooks and element IDs.
      * @param array  $config Table configuration array containing columns, actions,

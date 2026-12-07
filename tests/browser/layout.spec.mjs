@@ -9,6 +9,15 @@
  * layout and skipped an `id` column for the primary one: a list's Edit |
  * Delete moved under the customer and a long address pushed the table past
  * the right edge of its box.
+ *
+ * Run:
+ *   npm run test:browser
+ *
+ * Environment:
+ *   PHP_BINARY   The PHP that draws the table (default `php`).
+ *   WP_CORE_DIR  The WordPress whose stylesheets are used (default: the
+ *                one this package sits in).
+ *   PW_CHANNEL   The browser channel (default `chrome`).
  */
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -34,7 +43,7 @@ const page = `<!doctype html><html><head><meta charset="utf-8">
 /**
  * Where the first row's actions are, and how wide everything is.
  *
- * @param {import('@playwright/test').Page} browser
+ * @param {import('@playwright/test').Page} browser The page the table is on.
  * @return {Promise<Object>} The measurements.
  */
 function measure( browser ) {

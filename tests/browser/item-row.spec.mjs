@@ -8,6 +8,15 @@
  * under the name. The picture is pinned in the cell's padding as a
  * person's is, so the name, the line under it and the actions start at one
  * edge, at either size, wide or on a phone.
+ *
+ * Run:
+ *   npm run test:browser
+ *
+ * Environment:
+ *   PHP_BINARY   The PHP that draws the cells (default `php`).
+ *   WP_CORE_DIR  The WordPress whose stylesheets are used (default: the
+ *                one this package sits in).
+ *   PW_CHANNEL   The browser channel (default `chrome`).
  */
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -40,8 +49,8 @@ const page = `<!doctype html><html><head><meta charset="utf-8">
 /**
  * Where a row's picture, name and actions start, and its cell.
  *
- * @param {import('@playwright/test').Page} browser
- * @param {string}                          row
+ * @param {import('@playwright/test').Page} browser The page the table is on.
+ * @param {string}                          row     The row's id.
  * @return {Promise<Object>} The measurements.
  */
 function measure( browser, row ) {

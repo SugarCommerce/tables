@@ -94,6 +94,7 @@ final class Config {
 	 * @param mixed $scopes What the table said.
 	 *
 	 * @return array<string, array<string, scalar>>
+	 * @since 1.0.0
 	 */
 	private static function scopes( $scopes ): array {
 		$clean = [];
@@ -117,6 +118,7 @@ final class Config {
 	 * @param mixed $except What the table said.
 	 *
 	 * @return array<string, array<int, string>>
+	 * @since 1.0.0
 	 */
 	private static function exceptions( $except ): array {
 		$clean = [];
@@ -142,6 +144,7 @@ final class Config {
 	 * @param mixed $by_hand What the table said.
 	 *
 	 * @return array<string, callable|null>
+	 * @since 1.0.0
 	 */
 	private static function by_hand( $by_hand ): array {
 		$clean = [];
@@ -166,6 +169,7 @@ final class Config {
 	 * @param mixed $menu_count What the table said.
 	 *
 	 * @return array{parent: bool, text: callable|null}|false
+	 * @since 1.0.0
 	 */
 	private static function menu_count( $menu_count ) {
 		if ( empty( $menu_count ) ) {

@@ -45,6 +45,7 @@ final class Outcome {
 	 *                       named for you.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function fail( int $id, string $reason = '' ): void {
 		// A failure with no reason -- the library's own, after a handler
@@ -60,6 +61,7 @@ final class Outcome {
 	 * The rows that failed, and why.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	public static function failed(): array {
 		return self::$failed;
@@ -69,6 +71,7 @@ final class Outcome {
 	 * Start again, before an action runs.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function reset(): void {
 		self::$failed = [];

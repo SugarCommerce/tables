@@ -37,6 +37,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * and a delete each verify a nonce of their own before they read anything,
  * and they read it themselves so that the check and the read stay side by
  * side where both can be seen.
+ *
+ * @since 1.0.0
  */
 final class Request {
 
@@ -46,6 +48,7 @@ final class Request {
 	 * @param string $key Argument name.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function has( string $key ): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a view, not an action. See the class comment.
@@ -59,6 +62,7 @@ final class Request {
 	 * @param string $fallback Returned when absent.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function text( string $key, string $fallback = '' ): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a view, not an action. See the class comment.
@@ -75,6 +79,7 @@ final class Request {
 	 * @param string $fallback Returned when absent.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function key( string $key, string $fallback = '' ): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a view, not an action. See the class comment.
@@ -91,6 +96,7 @@ final class Request {
 	 * @param int    $fallback Returned when absent.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	public static function count( string $key, int $fallback = 0 ): int {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a view, not an action. See the class comment.
@@ -106,6 +112,7 @@ final class Request {
 	 * @param string $key Argument name.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function filled( string $key ): bool {
 		return '' !== self::text( $key );
@@ -120,6 +127,7 @@ final class Request {
 	 * worse than saying so.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public static function all(): array {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a view, not an action. See the class comment.

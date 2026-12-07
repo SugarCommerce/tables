@@ -23,6 +23,8 @@ use SugarCommerce\Tables\Table;
  * redirected before rendering. Every message is looked up from the table's
  * own labels rather than assembled from fragments, so it can be translated as
  * a sentence — and so that a count of one does not read "1 items".
+ *
+ * @since 1.0.0
  */
 trait AdminNotices {
 

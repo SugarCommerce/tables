@@ -33,6 +33,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Every entry also names its build, which the page's `.wrap` carries too
  * (`data-sugarcommerce-tables`): a script listens inside its own build's
  * screen and nowhere else.
+ *
+ * @since 1.0.0
  */
 final class ScriptConfig {
 
@@ -57,6 +59,7 @@ final class ScriptConfig {
 	 * @param array<string, mixed> $config What it is told.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function attach( string $handle, array $config ): void {
 		wp_add_inline_script( $handle, self::inline( $handle, $config ), 'before' );
@@ -69,6 +72,7 @@ final class ScriptConfig {
 	 * @param array<string, mixed> $config What it is told.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function inline( string $handle, array $config ): string {
 		return sprintf(
@@ -83,6 +87,7 @@ final class ScriptConfig {
 	 * The attribute that marks a screen as this build's, ready to print.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function marker(): string {
 		return sprintf( '%s="%s"', self::ATTRIBUTE, esc_attr( Runtime::prefix() ) );

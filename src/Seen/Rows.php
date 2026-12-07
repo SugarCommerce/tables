@@ -34,6 +34,7 @@ final class Rows {
 	 * the library: another plugin's copy counts its own tables.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function cache_group(): string {
 		return Runtime::handle( 'seen' );
@@ -306,6 +307,7 @@ final class Rows {
 	 * @param array<string, scalar> $where The set.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function in( $row, array $where ): bool {
 		foreach ( $where as $column => $value ) {
@@ -329,6 +331,7 @@ final class Rows {
 	 * @param array<string, mixed> $config The list.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function ready( array $config ): bool {
 		return null === $config['ready'] || (bool) call_user_func( $config['ready'] );
@@ -340,6 +343,7 @@ final class Rows {
 	 * @param string $table_id The table's id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function last_changed( string $table_id ): string {
 		$changed = wp_cache_get( 'last_changed_' . $table_id, self::cache_group() );

@@ -24,6 +24,8 @@ use SugarCommerce\StatusBadge\StatusBadge;
  *
  * All of it escapes. These take a value straight out of a database row and a
  * list table prints hundreds of them.
+ *
+ * @since 1.0.0
  */
 trait TextFormatters {
 

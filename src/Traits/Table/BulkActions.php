@@ -21,6 +21,8 @@ use SugarCommerce\Tables\Tables;
  * again where the rows are actually processed — enforcing a capability only
  * where the menu is drawn leaves the endpoint open to anyone who can post to
  * it.
+ *
+ * @since 1.0.0
  */
 trait BulkActions {
 

@@ -29,6 +29,8 @@ use SugarCommerce\Tables\Tables;
  * Delete is added automatically when a table has a delete callback and has
  * not declared one itself, because a table that can delete and shows no way
  * to is a table with a missing feature rather than a deliberate one.
+ *
+ * @since 1.0.0
  */
 trait RowActions {
 
@@ -298,6 +300,7 @@ trait RowActions {
      * Whether there is a delete callback and the user may use it.
      *
      * @return bool
+     * @since 1.0.0
      */
     private function can_delete(): bool {
         // Don't add if no delete callback configured
@@ -374,6 +377,7 @@ trait RowActions {
      * @param string $label The label.
      *
      * @return string
+     * @since 1.0.0
      */
     private static function unbroken( string $label ): string {
         return str_replace( ' ', "\u{00A0}", trim( $label ) );
@@ -387,6 +391,7 @@ trait RowActions {
      * @param mixed  $action Its configuration.
      *
      * @return bool
+     * @since 1.0.0
      */
     public static function is_builtin_delete( string $key, mixed $action ): bool {
         return 'delete' === $key

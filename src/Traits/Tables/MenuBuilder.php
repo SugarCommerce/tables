@@ -22,6 +22,8 @@ use SugarCommerce\Tables\Table;
  * highlight from the query string alone and gets it wrong the moment a page
  * is not where its slug says it is — so the parent and the submenu are
  * corrected by hand.
+ *
+ * @since 1.0.0
  */
 trait MenuBuilder {
 

@@ -247,6 +247,7 @@ final class Transitions {
 	 * @param array $config Table configuration.
 	 *
 	 * @return callable|null ( int $id, string $status ): mixed.
+	 * @since 1.0.0
 	 */
 	private static function setter( array $config ): ?callable {
 		$set = $config['callbacks']['set_status'] ?? null;
