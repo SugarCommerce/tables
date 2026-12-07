@@ -180,8 +180,15 @@ final class TableLayoutTest extends TestCase {
 		$this->assertStringNotContainsString( 'row-summary', $css );
 		$this->assertDoesNotMatchRegularExpression( '/\.wp-list-table td \{/', $css );
 		$this->assertDoesNotMatchRegularExpression( '/th\.sort(able|ed) a[^{]*\{\s*display: flex/', $css );
-		$this->assertStringNotContainsString( 'line-clamp', $css );
 		$this->assertStringNotContainsString( ':not(.column-primary)', $css );
+
+		// One line clamp: a thing's name, at two lines. A person's lines and
+		// the quieter ones under a name stay one line, cut short.
+		preg_match_all( '/([^{}]+)\{[^}]*line-clamp: 2;/', (string) preg_replace( '#/\*.*?\*/#s', '', $css ), $clamped );
+		$this->assertSame(
+			[ '.sugarcommerce-item-text > .sugarcommerce-item-line > .sugarcommerce-item-title' ],
+			array_map( 'trim', $clamped[1] )
+		);
 
 		// Nothing in a row appears, or moves, when it is pointed at but
 		// core's own row actions.

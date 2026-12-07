@@ -393,8 +393,9 @@ a.column-term:hover {
 
 /* One thing a row names, with its picture. The picture is small, and
    starts where a person's does in the same row, so the two sit on one line
-   across it. The name is one line, cut short; "+ 2 others" follows it
-   where there is room and drops under it where there is not. */
+   across it. The name runs to two lines and is cut short after that;
+   "+ 2 others" follows it where there is room and drops under it where
+   there is not. */
 .sugarcommerce-item {
     display: flex;
     align-items: flex-start;
@@ -457,6 +458,18 @@ a.column-term:hover {
 .sugarcommerce-item-meta .sugarcommerce-item-more {
     flex: none;
     color: inherit;
+}
+
+/* The name itself, not one on a quieter line under it: two lines before
+   it is cut short, where one left a narrow column's "Fresh Drops
+   Member…" with nothing to tell two products apart by. */
+.sugarcommerce-item-text > .sugarcommerce-item-line > .sugarcommerce-item-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 /* The small picture: a square whatever shape the image is, with the
@@ -763,6 +776,22 @@ a.column-term:hover {
 	left: 10px;
 	float: none !important;
 	margin: 0 !important;
+}
+
+/* A row opened up on a phone puts each cell's column name in its left
+   third and the cell after it, from 35% across. The picture goes there
+   too, with the name beside it: pinned at the cell's own edge, it lay on
+   top of "Customer". */
+@media screen and (max-width: 782px) {
+
+	.wp-list-table tr:not(.inline-edit-row):not(.no-items) .column-primary ~ td:not(.check-column):has(> .sugarcommerce-person-avatar) {
+		padding-left: calc(35% + 42px);
+	}
+
+	.wp-list-table .column-primary ~ td > .sugarcommerce-person-avatar {
+		top: 4px;
+		left: 35%;
+	}
 }
 
 /* One thing a row names, as the row's own title: its picture is pinned in

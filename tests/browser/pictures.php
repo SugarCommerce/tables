@@ -54,5 +54,14 @@ echo wp_json_encode(
 				'picture' => Item::picture( 7, 'box', 24 ),
 			]
 		),
+		// A name too long for two lines of any column, with a quieter
+		// line under it.
+		'long'   => Item::cell(
+			[
+				'title'   => 'Drum & Bass Chords and Stems — the complete collection of every chord, loop, stem and one-shot, monthly',
+				'picture' => Item::picture( 7, 'box', 24 ),
+				'lines'   => [ 'Monthly — the price this subscription is at, with more words than a line holds' ],
+			]
+		),
 	]
 );

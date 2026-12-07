@@ -24,8 +24,8 @@ defined( 'ABSPATH' ) || exit;
  * name -- what has been downloaded, say -- without taking the cell apart to
  * do it.
  *
- * The name is one line, cut short with an ellipsis; the whole of it is the
- * tooltip. "+ 2 others" follows it on the same line where there is room and
+ * The name runs to two lines, cut short with an ellipsis after that; the
+ * whole of it is the tooltip. "+ 2 others" follows it on the same line where there is room and
  * drops beneath it where there is not. The stylesheet is the library's
  * (`.sugarcommerce-item*` in admin-tables.css).
  *
