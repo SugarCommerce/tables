@@ -75,7 +75,13 @@ final class Person {
 	 *                                        "No such account", "Guest".
 	 *     @type string          $after       Escaped markup ending the name's
 	 *                                        line: tags, a word about them, a
-	 *                                        link to their other rows.
+	 *                                        link to their other rows. Beside
+	 *                                        the name where there is room for
+	 *                                        both, and under it where there is
+	 *                                        not -- squeezed onto one line, it
+	 *                                        cut the name to its first two
+	 *                                        letters, and the name is what the
+	 *                                        row is found by.
 	 * }
 	 *
 	 * @return string Escaped markup, or a dash when there is nobody.
@@ -94,13 +100,18 @@ final class Person {
 
 		// The name's box hides what runs past it, to end a long name with
 		// "...": two pixels of room inside it, given back outside, so the
-		// focus ring drawn round the link is not cut off with it.
-		$cell = self::avatar( $parts, $email, $name ) . sprintf(
-			'<strong class="sugarcommerce-person-name" style="display:flex;gap:8px"%3$s><span style="%1$s">%2$s</span>%4$s</strong>',
-			esc_attr( str_replace( 'display:block;', '', self::LINE ) . ';padding:2px;margin:-2px' ),
+		// focus ring drawn round the link is not cut off with it. With
+		// something after the name, the line wraps: the name keeps the
+		// width it needs, up to the whole line, and what follows goes
+		// under it when the two do not fit side by side.
+		$after = (string) ( $parts['after'] ?? '' );
+		$cell  = self::avatar( $parts, $email, $name ) . sprintf(
+			'<strong class="sugarcommerce-person-name" style="%5$s"%3$s><span style="%1$s">%2$s</span>%4$s</strong>',
+			esc_attr( str_replace( 'display:block;', '', self::LINE ) . ';padding:2px;margin:-2px' . ( '' !== $after ? ';max-width:100%' : '' ) ),
 			self::link( $parts, $title ),
 			'' !== $name ? '' : ' title="' . esc_attr( $email ) . '"',
-			(string) ( $parts['after'] ?? '' )
+			$after,
+			'' !== $after ? 'display:flex;flex-wrap:wrap;gap:2px 8px' : 'display:flex;gap:8px'
 		);
 
 		// A second line of the cell's own when there is no address to put

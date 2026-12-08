@@ -472,6 +472,21 @@ a.column-term:hover {
     overflow-wrap: anywhere;
 }
 
+/* A name that is the row itself (`whole`): on as many lines as it takes,
+   where an ellipsis would cut off the end of what it says. `narrow` is
+   that once core folds the list to its first column, below. */
+.sugarcommerce-item--whole > .sugarcommerce-item-text > .sugarcommerce-item-line > .sugarcommerce-item-title {
+    -webkit-line-clamp: none;
+    line-clamp: none;
+}
+
+/* The row's own words, opening nothing (`strong`): a row title's weight
+   and colour, not the body text's. */
+.sugarcommerce-item--strong .sugarcommerce-item-title {
+    font-weight: 600;
+    color: #1d2327;
+}
+
 /* The small picture: a square whatever shape the image is, with the
    corner the grey tile is drawn with -- a fifth of its side. As big as a
    person's avatar (Cells\Person, 32px), whatever size was asked for, so
@@ -501,6 +516,14 @@ a.column-term:hover {
    ========================================================================== */
 
 @media screen and (max-width: 782px) {
+
+    /* Folded to one column, a name that is all its row shows (`whole =>
+       'narrow'`) is the whole of it: an ellipsis would hide the end that
+       tells two rows apart. */
+    .sugarcommerce-item--whole-narrow > .sugarcommerce-item-text > .sugarcommerce-item-line > .sugarcommerce-item-title {
+        -webkit-line-clamp: none;
+        line-clamp: none;
+    }
 
     /* Sixty pixels of padding and forty of margin is most of a phone. */
     .list-table-empty-state {

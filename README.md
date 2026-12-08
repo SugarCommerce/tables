@@ -526,7 +526,8 @@ it, once; with nothing to open, the cell is text; with nobody, a dash.
 	'label'      => __( 'Customer', 'my-plugin' ),
 	'type'       => 'person',
 	// Who the row's person is: name, email, id, and `after` -- escaped
-	// markup that ends the name's line (tags, a link to their other rows).
+	// markup that ends the name's line (tags, a link to their other rows),
+	// beside the name where there is room and under it where there is not.
 	// Null is nobody. Left out, the row's own name, email and id.
 	'person'     => static fn( object $order ): ?array => [
 		'name'  => $order->customer_name,
@@ -552,8 +553,8 @@ hand, and `sugarcommerce_table_person_cell_{table_id}` filters it in a table.
 ## One thing a row names, with its picture
 
 A column of `'type' => 'item'` is what an order's Items cell is: a small
-picture, the name on one line with its tooltip, "+ 2 others" beside it, and
-quieter lines beneath. Its `item` callable returns the parts:
+picture, the name on up to two lines with its tooltip, "+ 2 others" beside
+it, and quieter lines beneath. Its `item` callable returns the parts:
 
 ```php
 'items' => [
@@ -566,9 +567,15 @@ quieter lines beneath. Its `item` callable returns the parts:
 		'more'    => count( $order->names ) - 1,     // "+ 2 others"; or your own text
 		'picture' => SugarCommerce\Tables\Cells\Item::picture( (int) $order->image_id, 'box', 24 ),
 		'lines'   => [ esc_html( $order->downloads_line ) ], // escaped markup, a line each
+		'whole'   => false, // true: never cut short; 'narrow': not on a phone, where it is all the row shows
+		'strong'  => false, // true: a row title's weight and colour, for words that open nothing
 	],
 ],
 ```
+
+`whole` is for a name that is the row itself -- a log's "Changed the price
+from £10 to £12", whose end an ellipsis would cut off -- and `narrow` for one
+that is the first column, which is all a phone shows of a row.
 
 `Item::picture( $image_id, $kind, $size )` is the attachment, or a drawn
 placeholder tile -- an inline data URI, never a request -- when there is

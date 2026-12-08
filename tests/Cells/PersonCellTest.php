@@ -114,7 +114,18 @@ final class PersonCellTest extends TestCase {
 	 * Markup handed over ends the name's line, inside it.
 	 */
 	public function test_after_ends_the_names_line(): void {
-		$this->assertStringContainsString( '</span><i>Blocked</i></strong>', Person::cell( $this->uma( [ 'after' => '<i>Blocked</i>' ] ) ) );
+		$cell = Person::cell( $this->uma( [ 'after' => '<i>Blocked</i>' ] ) );
+
+		$this->assertStringContainsString( '</span><i>Blocked</i></strong>', $cell );
+
+		// Beside the name where there is room, and under it where there is
+		// not: the line wraps, and the name may take all of it first.
+		$this->assertStringContainsString( '<strong class="sugarcommerce-person-name" style="display:flex;flex-wrap:wrap;gap:2px 8px">', $cell );
+		$this->assertStringContainsString( 'margin:-2px;max-width:100%">', $cell );
+
+		// Nothing after it: one line, as ever.
+		$this->assertStringContainsString( '<strong class="sugarcommerce-person-name" style="display:flex;gap:8px">', Person::cell( $this->uma() ) );
+		$this->assertStringNotContainsString( 'max-width', Person::cell( $this->uma() ) );
 	}
 
 	/**

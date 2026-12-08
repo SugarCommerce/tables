@@ -26,8 +26,11 @@ defined( 'ABSPATH' ) || exit;
  *
  * The name runs to two lines, cut short with an ellipsis after that; the
  * whole of it is the tooltip. "+ 2 others" follows it on the same line where there is room and
- * drops beneath it where there is not. The stylesheet is the library's
- * (`.sugarcommerce-item*` in admin-tables.css).
+ * drops beneath it where there is not. A name that is the row itself -- a
+ * sentence saying what happened, which an ellipsis would cut the end off --
+ * is `whole`; one that is all a row shows once a phone folds the list to
+ * its first column is `whole` on a narrow screen only. The stylesheet is
+ * the library's (`.sugarcommerce-item*` in admin-tables.css).
  *
  * @since 1.0.0
  */
@@ -73,6 +76,15 @@ final class Item {
 	 *     @type array<int|string, string> $lines Escaped markup, a line each,
 	 *                                         under the name. Blank ones are
 	 *                                         left out.
+	 *     @type bool|string          $whole   True for the name on as many
+	 *                                         lines as it takes, never cut
+	 *                                         short; `narrow` for that only
+	 *                                         under 783px, where core folds
+	 *                                         the list to its first column.
+	 *     @type bool                 $strong  True for a name that is the
+	 *                                         row's own words and opens
+	 *                                         nothing: in the weight and
+	 *                                         colour of a row's title.
 	 * }
 	 *
 	 * @return string Escaped markup.
@@ -100,10 +112,37 @@ final class Item {
 		}
 
 		return sprintf(
-			'<span class="sugarcommerce-item">%1$s<span class="sugarcommerce-item-text">%2$s</span></span>',
+			'<span class="%1$s">%2$s<span class="sugarcommerce-item-text">%3$s</span></span>',
+			esc_attr( self::classes( $parts ) ),
 			(string) ( $parts['picture'] ?? '' ),
 			$text
 		);
+	}
+
+	/**
+	 * The cell's classes: the library's, and the ones `whole` and `strong`
+	 * ask for.
+	 *
+	 * @param array $parts The cell's parts.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	private static function classes( array $parts ): string {
+		$whole   = $parts['whole'] ?? false;
+		$classes = [ 'sugarcommerce-item' ];
+
+		if ( 'narrow' === $whole ) {
+			$classes[] = 'sugarcommerce-item--whole-narrow';
+		} elseif ( true === $whole ) {
+			$classes[] = 'sugarcommerce-item--whole';
+		}
+
+		if ( ! empty( $parts['strong'] ) ) {
+			$classes[] = 'sugarcommerce-item--strong';
+		}
+
+		return implode( ' ', $classes );
 	}
 
 	/**
