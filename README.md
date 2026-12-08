@@ -1182,7 +1182,7 @@ copy). The editor is made as the script loads, before the page is ready.
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later
+* WordPress 7.2 or later
 
 ## License
 
