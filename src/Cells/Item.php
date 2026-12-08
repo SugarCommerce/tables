@@ -81,10 +81,13 @@ final class Item {
 	 *                                         short; `narrow` for that only
 	 *                                         under 783px, where core folds
 	 *                                         the list to its first column.
-	 *     @type bool                 $strong  True for a name that is the
-	 *                                         row's own words and opens
-	 *                                         nothing: in the weight and
-	 *                                         colour of a row's title.
+	 *     @type bool                 $strong  True for the name in the
+	 *                                         weight and colour of a row's
+	 *                                         title: words that open
+	 *                                         nothing, or a link -- which
+	 *                                         keeps its own colour -- whose
+	 *                                         ellipsis is then the title's
+	 *                                         dark.
 	 * }
 	 *
 	 * @return string Escaped markup.

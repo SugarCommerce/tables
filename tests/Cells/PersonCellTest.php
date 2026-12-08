@@ -120,7 +120,7 @@ final class PersonCellTest extends TestCase {
 
 		// Beside the name where there is room, and under it where there is
 		// not: the line wraps, and the name may take all of it first.
-		$this->assertStringContainsString( '<strong class="sugarcommerce-person-name" style="display:flex;flex-wrap:wrap;gap:2px 8px">', $cell );
+		$this->assertStringContainsString( '<strong class="sugarcommerce-person-name" style="display:flex;flex-wrap:wrap;gap:8px">', $cell );
 		$this->assertStringContainsString( 'margin:-2px;max-width:100%">', $cell );
 
 		// Nothing after it: one line, as ever.

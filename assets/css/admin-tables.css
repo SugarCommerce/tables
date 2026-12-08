@@ -480,8 +480,9 @@ a.column-term:hover {
     line-clamp: none;
 }
 
-/* The row's own words, opening nothing (`strong`): a row title's weight
-   and colour, not the body text's. */
+/* A row title's weight and colour (`strong`), not the body text's: for
+   the row's own words, which open nothing, or round a link -- which keeps
+   its own colour, its ellipsis taking this one. */
 .sugarcommerce-item--strong .sugarcommerce-item-title {
     font-weight: 600;
     color: #1d2327;

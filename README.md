@@ -568,7 +568,7 @@ it, and quieter lines beneath. Its `item` callable returns the parts:
 		'picture' => SugarCommerce\Tables\Cells\Item::picture( (int) $order->image_id, 'box', 24 ),
 		'lines'   => [ esc_html( $order->downloads_line ) ], // escaped markup, a line each
 		'whole'   => false, // true: never cut short; 'narrow': not on a phone, where it is all the row shows
-		'strong'  => false, // true: a row title's weight and colour, for words that open nothing
+		'strong'  => false, // true: a row title's weight and colour (a link keeps its own)
 	],
 ],
 ```

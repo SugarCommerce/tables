@@ -111,7 +111,7 @@ final class Person {
 			self::link( $parts, $title ),
 			'' !== $name ? '' : ' title="' . esc_attr( $email ) . '"',
 			$after,
-			'' !== $after ? 'display:flex;flex-wrap:wrap;gap:2px 8px' : 'display:flex;gap:8px'
+			'' !== $after ? 'display:flex;flex-wrap:wrap;gap:8px' : 'display:flex;gap:8px'
 		);
 
 		// A second line of the cell's own when there is no address to put
