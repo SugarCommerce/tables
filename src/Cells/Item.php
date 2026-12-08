@@ -136,13 +136,13 @@ final class Item {
 		$classes = [ 'sugarcommerce-item' ];
 
 		if ( 'narrow' === $whole ) {
-			$classes[] = 'sugarcommerce-item--whole-narrow';
+			$classes[] = 'sugarcommerce-item-whole-narrow';
 		} elseif ( true === $whole ) {
-			$classes[] = 'sugarcommerce-item--whole';
+			$classes[] = 'sugarcommerce-item-whole';
 		}
 
 		if ( ! empty( $parts['strong'] ) ) {
-			$classes[] = 'sugarcommerce-item--strong';
+			$classes[] = 'sugarcommerce-item-strong';
 		}
 
 		return implode( ' ', $classes );

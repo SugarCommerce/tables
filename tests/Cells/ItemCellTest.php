@@ -66,15 +66,15 @@ final class ItemCellTest extends TestCase {
 	 * title's weight: each a class on the cell the stylesheet draws.
 	 */
 	public function test_whole_and_strong_are_classes_on_the_cell(): void {
-		$this->assertStringStartsWith( '<span class="sugarcommerce-item sugarcommerce-item--whole sugarcommerce-item--strong">', Item::cell( [ 'title' => 'Edited', 'whole' => true, 'strong' => true ] ) );
-		$this->assertStringStartsWith( '<span class="sugarcommerce-item sugarcommerce-item--whole-narrow">', Item::cell( [ 'title' => 'kit.zip', 'whole' => 'narrow' ] ) );
+		$this->assertStringStartsWith( '<span class="sugarcommerce-item sugarcommerce-item-whole sugarcommerce-item-strong">', Item::cell( [ 'title' => 'Edited', 'whole' => true, 'strong' => true ] ) );
+		$this->assertStringStartsWith( '<span class="sugarcommerce-item sugarcommerce-item-whole-narrow">', Item::cell( [ 'title' => 'kit.zip', 'whole' => 'narrow' ] ) );
 		$this->assertStringStartsWith( '<span class="sugarcommerce-item">', Item::cell( [ 'title' => 'Kit', 'whole' => 'yes', 'strong' => false ] ) );
 
 		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/admin-tables.css' );
 
-		$this->assertMatchesRegularExpression( '/\.sugarcommerce-item--whole > [^{]+\{\s*-webkit-line-clamp:\s*none;/', $css );
-		$this->assertMatchesRegularExpression( '/@media screen and \(max-width: 782px\) \{\s*(?:\/\*.*?\*\/\s*)?\.sugarcommerce-item--whole-narrow > [^{]+\{\s*-webkit-line-clamp:\s*none;/s', $css );
-		$this->assertMatchesRegularExpression( '/\.sugarcommerce-item--strong \.sugarcommerce-item-title\s*\{\s*font-weight:\s*600;/', $css );
+		$this->assertMatchesRegularExpression( '/\.sugarcommerce-item-whole > [^{]+\{\s*-webkit-line-clamp:\s*none;/', $css );
+		$this->assertMatchesRegularExpression( '/@media screen and \(max-width: 782px\) \{\s*(?:\/\*.*?\*\/\s*)?\.sugarcommerce-item-whole-narrow > [^{]+\{\s*-webkit-line-clamp:\s*none;/s', $css );
+		$this->assertMatchesRegularExpression( '/\.sugarcommerce-item-strong \.sugarcommerce-item-title\s*\{\s*font-weight:\s*600;/', $css );
 	}
 
 	/**

@@ -425,7 +425,7 @@ a.column-term:hover {
 /* A row title's weight and colour (`strong`), not the body text's: for
    the row's own words, which open nothing, or round a link -- which keeps
    its own colour, its ellipsis taking this one. */
-.sugarcommerce-item--strong .sugarcommerce-item-title {
+.sugarcommerce-item-strong .sugarcommerce-item-title {
 	font-weight: 600;
 	color: #1d2327;
 }
@@ -483,7 +483,7 @@ a.column-term:hover {
 /* A name that is the row itself (`whole`): on as many lines as it takes,
    where an ellipsis would cut off the end of what it says. `narrow` is
    that once core folds the list to its first column, below. */
-.sugarcommerce-item--whole > .sugarcommerce-item-text > .sugarcommerce-item-line > .sugarcommerce-item-title {
+.sugarcommerce-item-whole > .sugarcommerce-item-text > .sugarcommerce-item-line > .sugarcommerce-item-title {
 	-webkit-line-clamp: none;
 	line-clamp: none;
 }
@@ -521,7 +521,7 @@ a.column-term:hover {
 	/* Folded to one column, a name that is all its row shows (`whole =>
 	   'narrow'`) is the whole of it: an ellipsis would hide the end that
 	   tells two rows apart. */
-	.sugarcommerce-item--whole-narrow > .sugarcommerce-item-text > .sugarcommerce-item-line > .sugarcommerce-item-title {
+	.sugarcommerce-item-whole-narrow > .sugarcommerce-item-text > .sugarcommerce-item-line > .sugarcommerce-item-title {
 		-webkit-line-clamp: none;
 		line-clamp: none;
 	}
