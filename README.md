@@ -1091,10 +1091,14 @@ npm run lint:js
 another), on pages built from the stylesheets of the WordPress this package
 sits in (or `WP_CORE_DIR`): a row is as tall at rest, pointed at and with
 the keyboard on its actions, and as tall as the same row on Posts, at 1440
-and 390 pixels; and a ten-column table drawn by the package itself
+and 390 pixels; a ten-column table drawn by the package itself
 (`tests/browser/render.php`) has its row actions in the first column after
-the tick box and stays inside the screen at 1440. CI does not run it; run it
-after touching the stylesheet or the layout.
+the tick box and stays inside the screen at 1440; and, on lists the package
+draws (`tests/browser/lists.php`) with the built scripts, a bulk action asks
+or refuses as it should and sends only on yes, rows move by arrow key, by
+the phone's buttons and by a drag and post their order, and tabs mark the
+current list, carry their bubble and follow the keyboard. CI does not run
+it; run it after touching the stylesheet, the layout or a script.
 
 The build's files are what ship. CI builds again and fails when the result
 differs from what was committed.
