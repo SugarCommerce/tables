@@ -88,6 +88,20 @@ row actions sit under the primary column -- `primary_column`, or a column's
 `'primary' => true`, and when neither is set the first column after the tick
 box.
 
+A column that is there to be glanced at when there is room gives way first
+with `'hide_below' => 1280`: hidden -- header, footer and cells -- on a
+screen narrower than that, down to 783px. Below that core folds every
+secondary column under its row's toggle, where there is room for it again,
+so it is shown there. The primary column is never hidden, and Screen
+Options can still switch the column off altogether.
+
+```php
+'payment' => [
+	'label'      => __( 'Payment', 'my-plugin' ),
+	'hide_below' => 1280,
+],
+```
+
 Row actions are core's, untouched: their line under the title is there
 whether they show or not, so a row is as tall pointed at as not, exactly as
 on Posts and Pages, and keyboard focus shows them as it does there.

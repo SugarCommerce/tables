@@ -422,6 +422,14 @@ a.column-term:hover {
     white-space: nowrap;
 }
 
+/* A row title's weight and colour (`strong`), not the body text's: for
+   the row's own words, which open nothing, or round a link -- which keeps
+   its own colour, its ellipsis taking this one. */
+.sugarcommerce-item--strong .sugarcommerce-item-title {
+	font-weight: 600;
+	color: #1d2327;
+}
+
 .sugarcommerce-item-more {
     max-width: 100%;
     overflow: hidden;
@@ -476,16 +484,8 @@ a.column-term:hover {
    where an ellipsis would cut off the end of what it says. `narrow` is
    that once core folds the list to its first column, below. */
 .sugarcommerce-item--whole > .sugarcommerce-item-text > .sugarcommerce-item-line > .sugarcommerce-item-title {
-    -webkit-line-clamp: none;
-    line-clamp: none;
-}
-
-/* A row title's weight and colour (`strong`), not the body text's: for
-   the row's own words, which open nothing, or round a link -- which keeps
-   its own colour, its ellipsis taking this one. */
-.sugarcommerce-item--strong .sugarcommerce-item-title {
-    font-weight: 600;
-    color: #1d2327;
+	-webkit-line-clamp: none;
+	line-clamp: none;
 }
 
 /* The small picture: a square whatever shape the image is, with the
@@ -518,13 +518,13 @@ a.column-term:hover {
 
 @media screen and (max-width: 782px) {
 
-    /* Folded to one column, a name that is all its row shows (`whole =>
-       'narrow'`) is the whole of it: an ellipsis would hide the end that
-       tells two rows apart. */
-    .sugarcommerce-item--whole-narrow > .sugarcommerce-item-text > .sugarcommerce-item-line > .sugarcommerce-item-title {
-        -webkit-line-clamp: none;
-        line-clamp: none;
-    }
+	/* Folded to one column, a name that is all its row shows (`whole =>
+	   'narrow'`) is the whole of it: an ellipsis would hide the end that
+	   tells two rows apart. */
+	.sugarcommerce-item--whole-narrow > .sugarcommerce-item-text > .sugarcommerce-item-line > .sugarcommerce-item-title {
+		-webkit-line-clamp: none;
+		line-clamp: none;
+	}
 
     /* Sixty pixels of padding and forty of margin is most of a phone. */
     .list-table-empty-state {

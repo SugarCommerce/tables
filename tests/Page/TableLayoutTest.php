@@ -150,6 +150,34 @@ final class TableLayoutTest extends TestCase {
 	}
 
 	/**
+	 * A column that gives way (`hide_below`) is hidden from core's table
+	 * layout up to a pixel under its width, and left to core's folded rows
+	 * on a phone. The primary column is never hidden, and a width core's
+	 * phone layout already covers writes nothing.
+	 */
+	public function test_a_column_gives_way_below_its_width(): void {
+		$this->orders(
+			[
+				'columns' => [
+					'id'       => [ 'label' => 'ID', 'hide_below' => 1500 ],
+					'customer' => 'Customer',
+					'notes'    => [ 'label' => 'Notes', 'hide_below' => 1280 ],
+					'total'    => [ 'label' => 'Total', 'hide_below' => 600 ],
+				],
+			]
+		);
+
+		( new ReflectionMethod( Tables::class, 'output_dynamic_styles' ) )->invoke( null, Tables::get_table( 'shop_orders' ) );
+
+		$css = (string) ( $GLOBALS['rt_inline_styles'][ Runtime::handle() ] ?? '' );
+
+		$this->assertStringContainsString( '@media screen and (min-width: 783px) and (max-width: 1279px) { .wp-list-table .column-notes { display: none; } }', $css );
+		$this->assertStringNotContainsString( 'column-id', $css, 'The primary column is never hidden.' );
+		$this->assertStringNotContainsString( 'column-total', $css, 'Below 783px is core\'s to fold.' );
+		$this->assertStringNotContainsString( 'column-customer', $css );
+	}
+
+	/**
 	 * The primary cell is the title and the row actions, nothing between.
 	 */
 	public function test_nothing_is_drawn_under_the_title_but_the_actions(): void {

@@ -135,10 +135,41 @@ trait AssetManager {
     }
 
     /**
+     * The rule that hides a column on a screen with no room for it
+     * (`'hide_below' => 1280`).
+     *
+     * Header, footer and cells alike, from core's table layout (783px) up
+     * to a pixel under the width named. Below 783px core folds every
+     * secondary column under its row's toggle, where there is room for it,
+     * so it is left to core there; the primary column -- the row's title
+     * and actions -- is never hidden. Screen Options still lists it.
+     *
+     * @param string               $column     The column's key.
+     * @param array<string, mixed> $col_config The column's configuration.
+     * @param string               $primary    The table's primary column.
+     *
+     * @return string CSS, or '' for a column that stays.
+     * @since 1.0.0
+     */
+    private static function hide_below_style( string $column, array $col_config, string $primary ): string {
+        $below = (int) ( $col_config['hide_below'] ?? 0 );
+
+        if ( $below <= 783 || $column === $primary ) {
+            return '';
+        }
+
+        return sprintf(
+            "@media screen and (min-width: 783px) and (max-width: %dpx) { .wp-list-table .column-%s { display: none; } }\n",
+            $below - 1,
+            esc_attr( $column )
+        );
+    }
+
+    /**
      * Output dynamic inline styles
      *
-     * Generates CSS for custom column widths and text alignments
-     * based on the column configuration.
+     * Generates CSS for custom column widths, text alignments and the
+     * widths a column gives way below, based on the column configuration.
      *
      * @param array $config Table configuration.
      *
@@ -175,6 +206,8 @@ trait AssetManager {
                             esc_attr( $align )
                     );
                 }
+
+                $styles .= self::hide_below_style( (string) $column, $col_config, (string) ( $config['primary_column'] ?? '' ) );
             }
         }
 
