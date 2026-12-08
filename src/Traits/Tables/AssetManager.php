@@ -15,6 +15,7 @@ namespace SugarCommerce\Tables\Traits\Tables;
 use SugarCommerce\Plugin\Assets;
 use SugarCommerce\Tables\Editing\Routes;
 use SugarCommerce\Tables\HiddenColumns;
+use SugarCommerce\Tables\Support\BulkConfirm;
 use SugarCommerce\Tables\Support\Request;
 use SugarCommerce\Tables\SearchFilter;
 use SugarCommerce\Tables\Table;
@@ -129,6 +130,9 @@ trait AssetManager {
 
         // A deferred column's reload, when the table has one.
         HiddenColumns::enqueue( $config, $id );
+
+        // The question a bulk action asks, when one does.
+        BulkConfirm::enqueue( $config );
 
         // Output dynamic styles for this table's configuration
         self::output_dynamic_styles( $config );

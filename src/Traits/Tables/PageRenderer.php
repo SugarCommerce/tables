@@ -19,6 +19,7 @@ use SugarCommerce\Tables\OpenRow;
 use SugarCommerce\Tables\Support\Request;
 use SugarCommerce\Tables\SearchFilter;
 use SugarCommerce\Tables\Table;
+use SugarCommerce\Tables\Tabs;
 use SugarCommerce\Tables\Support\ScriptConfig;
 
 /**
@@ -101,6 +102,9 @@ trait PageRenderer {
              * @since 1.0.0
              */
             do_action( "sugarcommerce_after_render_table_header_{$id}", $config );
+
+            // The lists this one is a tab beside (Tabs).
+            echo Tabs::render( $id, $config ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is built.
 
             // Above the form, as core has it: the views are links rather than
             // controls, and nothing inside the form submits them.

@@ -82,6 +82,18 @@ final class MenuCountTest extends SeenTestCase {
 	}
 
 	/**
+	 * The same bubble for any count a plugin puts by its menu item.
+	 */
+	public function test_the_bubble_for_any_count(): void {
+		$this->assertSame(
+			'<span class="awaiting-mod count-3"><span class="pending-count" aria-hidden="true">3</span><span class="screen-reader-text">3 waiting</span></span>',
+			MenuCount::markup( 3, '3 waiting' )
+		);
+		$this->assertStringContainsString( 'aria-hidden="true">99+</span>', MenuCount::markup( 100, '100 waiting' ) );
+		$this->assertSame( '', MenuCount::markup( 0, 'none' ) );
+	}
+
+	/**
 	 * Beside the parent and beside the list, and gone on the list itself.
 	 */
 	public function test_the_menu_carries_the_count(): void {

@@ -123,6 +123,7 @@ trait Registration {
 
             // Header options
             'header_title'   => '',
+            'tabs'           => [],
             'body_class'     => '',
 
             // Row customization

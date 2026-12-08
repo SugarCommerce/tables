@@ -138,6 +138,35 @@ source -- is asked the same question on a page of its own, with the action
 as a button and a way back to the list. The nonce is what stops a forged
 request; this stops a slip.
 
+## A bulk action that asks first
+
+A bulk action with `confirm` asks as Apply is pressed -- `%1$s` (or a bare
+`%s`) is how many rows are ticked and `%2$s` the name of the first, top of
+the list, which is the one a merge keeps; `true` asks "Are you sure?". One
+with `min` needs that many ticked, and says `too_few` otherwise, sending
+nothing:
+
+```php
+'bulk_actions' => [
+	'merge'  => [
+		'label'    => __( 'Merge into the first ticked', 'my-plugin' ),
+		'confirm'  => __( 'Merge the %1$s ticked collections into “%2$s”?', 'my-plugin' ),
+		'min'      => 2,
+		'too_few'  => __( 'Tick two or more collections to merge them.', 'my-plugin' ),
+		'callback' => static fn( array $ids ) => my_plugin_merge( $ids ),
+	],
+	'delete' => [
+		'label'   => __( 'Delete', 'my-plugin' ),
+		'confirm' => __( 'Delete the %s ticked collections?', 'my-plugin' ),
+	],
+],
+```
+
+It is the `bulk-confirm` script that asks, loaded only for a list with such
+an action (`Support\BulkConfirm`): a bulk action is a form post, with
+nowhere on the server to ask, so the question is a guard against a slip,
+not a check.
+
 ## A title with states
 
 A structured column's `states` go inside the title's `<strong>`, so they sit
@@ -734,7 +763,39 @@ dashboard or an app; `Seen::mark_all( 'shop_orders' )` says somebody has seen
 everything; `Seen::is_new( 'shop_orders', $row )` answers for one row. The
 bubble is `menu_count`: beside the list and beside its parent (`'parent' =>
 false` for the list alone), "99+" past ninety-nine with the real number read
-aloud, and never on the list's own screen.
+aloud, and never on the list's own screen. The same bubble for a count of
+your own -- reviews waiting, say -- is `MenuCount::markup( $count, $said )`,
+`$said` being what a screen reader is told:
+
+```php
+use SugarCommerce\Tables\Seen\MenuCount;
+
+$title = __( 'Reviews', 'my-plugin' ) . ' ' . MenuCount::markup( $waiting, sprintf( __( '%s waiting', 'my-plugin' ), number_format_i18n( $waiting ) ) );
+```
+
+## Tabs between lists
+
+Two lists that are one subject -- Collections and Tags, Reviews and
+Questions -- side by side under each one's heading, with what waits on each
+in core's bubble. Give each list the same `tabs`, its items by list id:
+
+```php
+'tabs' => [
+	'label' => __( 'Reviews and questions', 'my-plugin' ),
+	'title' => __( 'Waiting for you', 'my-plugin' ),
+	'items' => [
+		'my_reviews'   => [ 'label' => __( 'Reviews', 'my-plugin' ), 'count' => static fn(): int => my_plugin_waiting( 'reviews' ) ],
+		'my_questions' => [ 'label' => __( 'Questions', 'my-plugin' ), 'count' => static fn(): int => my_plugin_waiting( 'questions' ) ],
+	],
+],
+```
+
+Each tab links to its list's page and the one drawn is marked current
+(`aria-current`); `label` names the group for a screen reader and `title`
+is the bubble's tooltip. A `count` may be a callable, asked only as the tabs
+are drawn, and nought shows no bubble. They are drawn after the heading and
+notices, before the status links (`Tabs::render()`), and a list whose `tabs`
+names fewer than two draws none.
 
 ## Lit rows
 
@@ -970,6 +1031,7 @@ any more.
 | `inline-edit` | `Tables`' assets, when the table has `quick_edit` or `bulk_edit` | `inline-edit/editor` (open, save, close, bulk), `inline-edit/bind`, `inline-edit/fields`, `inline-edit/checklists`, `inline-edit/notice`, `inline-edit/post` |
 | `toggle` | `ToggleRoute::enqueue()`, when a column toggles | `toggle/press` (the click, asking first), `toggle/save`, `toggle/draw` |
 | `deferred-columns` | `HiddenColumns::enqueue()`, when a column is `deferred` | `columns/deferred` |
+| `bulk-confirm` | `Support\BulkConfirm::enqueue()`, when a bulk action has `confirm` or `min` | `bulk-confirm/ask` |
 
 `lib/config` is the one reader of what PHP handed over (below), `lib/dom` the few DOM
 helpers, `lib/form` the quick editor's fields as a request body (what jQuery's

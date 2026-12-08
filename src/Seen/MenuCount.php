@@ -117,10 +117,29 @@ final class MenuCount {
 				$number
 			);
 
+		return self::markup( $count, $said );
+	}
+
+	/**
+	 * A count in the menu's bubble, as core draws Comments' -- for any count
+	 * a plugin puts beside its menu item, not only a list's new rows.
+	 *
+	 * @param int    $count How many; over 99 shows "99+".
+	 * @param string $said  What a screen reader is told in its place, such
+	 *                      as "3 waiting".
+	 *
+	 * @return string '' for none.
+	 * @since 1.0.0
+	 */
+	public static function markup( int $count, string $said ): string {
+		if ( $count < 1 ) {
+			return '';
+		}
+
 		return sprintf(
 			'<span class="awaiting-mod count-%1$d"><span class="pending-count" aria-hidden="true">%2$s</span><span class="screen-reader-text">%3$s</span></span>',
 			$count,
-			esc_html( $count > 99 ? '99+' : $number ),
+			esc_html( $count > 99 ? '99+' : number_format_i18n( $count ) ),
 			esc_html( $said )
 		);
 	}

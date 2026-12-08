@@ -1,0 +1,90 @@
+<?php
+/**
+ * Asking before a bulk action.
+ *
+ * @package SugarCommerce\Tables
+ */
+
+declare( strict_types=1 );
+
+namespace SugarCommerce\Tables\Tests\Actions;
+
+use SugarCommerce\Tables\Support\BulkConfirm;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * A bulk action's `confirm` and `min` reach the script that asks them, and
+ * a list with nothing to ask loads no script.
+ */
+final class BulkConfirmTest extends TestCase {
+
+	/**
+	 * A clean slate between tests.
+	 */
+	protected function setUp(): void {
+		rt_reset_globals();
+	}
+
+	/**
+	 * A list of collections: merge asks and needs two, delete asks with
+	 * `true`, archive is a plain label.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function config(): array {
+		return [
+			'bulk_actions' => [
+				'archive' => 'Archive',
+				'merge'   => [
+					'label'   => 'Merge into the first ticked',
+					'confirm' => 'Merge the %1$s ticked into “%2$s”?',
+					'min'     => 2,
+					'too_few' => 'Tick two or more to merge them.',
+				],
+				'delete'  => [
+					'label'   => 'Delete',
+					'confirm' => true,
+				],
+				'export'  => [
+					'label' => 'Export',
+					'min'   => 3,
+				],
+				'tag'     => [
+					'label' => 'Tag',
+					'min'   => 1,
+				],
+			],
+		];
+	}
+
+	public function test_only_the_actions_that_ask_are_handed_on(): void {
+		$this->assertSame(
+			[
+				'merge'  => [
+					'confirm' => 'Merge the %1$s ticked into “%2$s”?',
+					'min'     => 2,
+					'tooFew'  => 'Tick two or more to merge them.',
+				],
+				'delete' => [ 'confirm' => 'Are you sure?' ],
+				'export' => [
+					'min'    => 3,
+					'tooFew' => 'Tick at least 3 to do this.',
+				],
+			],
+			BulkConfirm::actions( self::config() )
+		);
+	}
+
+	public function test_the_script_is_loaded_with_them(): void {
+		BulkConfirm::enqueue( self::config() );
+
+		$this->assertContains( 'sugarcommerce-tables-bulk-confirm', $GLOBALS['rt_enqueued_scripts'] ?? [] );
+		$this->assertSame( 2, rt_script_config( 'sugarcommerce-tables-bulk-confirm' )['actions']['merge']['min'] ?? null );
+	}
+
+	public function test_a_list_that_asks_nothing_loads_nothing(): void {
+		BulkConfirm::enqueue( [ 'bulk_actions' => [ 'archive' => 'Archive' ] ] );
+
+		$this->assertNotContains( 'sugarcommerce-tables-bulk-confirm', $GLOBALS['rt_enqueued_scripts'] ?? [] );
+	}
+}
