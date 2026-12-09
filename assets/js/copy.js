@@ -11,7 +11,7 @@
 
 import { speak } from '@wordpress/a11y';
 
-import { copyOnClick, copyText } from '../../../fields/assets/js/clipboard.js';
+import { copyOnClick, copyText } from '../../../fields/assets/js/copy.js';
 
 export { copyText };
 
