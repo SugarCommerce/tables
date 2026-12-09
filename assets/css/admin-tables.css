@@ -591,12 +591,12 @@ a.column-term:hover {
 	overflow-wrap: anywhere;
 }
 
-/* Each field on a line of its own. Core floats a field's title, and a
-   select is shorter than the title's line, so the next field's title rode
-   up beside it: "Status [Active] Featured [No]" on one line, the field
-   after that indented. A label holds its own float. */
-.inline-edit-row fieldset label {
-	display: flow-root;
+/* Each field on a line of its own. Core floats a post's Status left, to
+   sit beside its Sticky box -- and a field here named `status` gets core's
+   class for it, so the field after it rode up beside it: "Status [Active]
+   Featured [No]" on one line, the one after that indented. */
+.inline-edit-row.quick-edit-row-post fieldset label.inline-edit-status {
+	float: none;
 }
 
 /* ==========================================================================
