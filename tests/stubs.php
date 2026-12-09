@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-// wp-composer-assets resolves a library's URL from these, and does it at
+// sugarcommerce/plugin's Assets resolves a library's URL from these, and does it at
 // the moment an asset is first asked for rather than on load.
 if ( ! defined( 'WP_CONTENT_DIR' ) ) {
 	define( 'WP_CONTENT_DIR', dirname( __DIR__, 3 ) );
@@ -245,7 +245,7 @@ if ( ! function_exists( 'site_url' ) ) {
 
 /*
  * The status badge registers its own stylesheet the first time one is
- * rendered, which reaches wp-composer-assets and from there the whole asset
+ * rendered, which reaches sugarcommerce/plugin's Assets and from there the whole asset
  * API. Stubbed rather than avoided, because "render a status" is exactly
  * what the test is for.
  *
