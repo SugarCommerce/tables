@@ -989,6 +989,22 @@ saves it when it is posted anyway.
 ],
 ```
 
+### A field only some rows have
+
+`when` ( `$row` ): bool says which rows a Quick Edit field is for -- a version
+on the products sold with one. On a row it is false for, the editor opens with
+the field hidden (the row's data block names it in `row_off`), the form does
+not send it, and a value posted for it anyway is not handed to the save.
+
+```php
+'quick_edit' => [
+	'version' => [
+		'label' => __( 'Version', 'my-plugin' ),
+		'when'  => static fn( object $row ): bool => 'software' === $row->type,
+	],
+],
+```
+
 ### A checklist
 
 A field with `'type' => 'checklist'` is core's category checklist: the

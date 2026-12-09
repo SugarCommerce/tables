@@ -24,7 +24,7 @@
 import { all, fadeIn, hide, isShown, one, show, siblings } from '../lib/dom';
 import { serialize } from '../lib/form';
 import { bulkChecklists, fillChecklists } from './checklists';
-import { fillFields, readField } from './fields';
+import { fillFields, hideOffFields, readField } from './fields';
 import { readNotice, showNotice } from './notice';
 
 /**
@@ -158,6 +158,7 @@ export function createEditor( doc, { settings, post, speak } ) {
 			}
 
 			fillFields( row, data );
+			hideOffFields( row, data );
 			fillChecklists( row, data );
 
 			const first = all( 'input, select, textarea, button', row ).find(

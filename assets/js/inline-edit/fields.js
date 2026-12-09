@@ -118,3 +118,34 @@ export function fillFields( editor, data ) {
 		field.value = value;
 	} );
 }
+
+/**
+ * Hide the fields this row does not have, and keep them out of the post.
+ *
+ * The data block's `row_off` names them, space-separated: a field only
+ * some rows use (its `when`), such as a version on the products sold with
+ * one. Disabled as well as hidden, so the form does not send them. The
+ * editor is a clone thrown away on close, so the next row starts whole.
+ *
+ * @param {Element}      editor The open editor.
+ * @param {Element|null} data   The row's data block.
+ */
+export function hideOffFields( editor, data ) {
+	const off = ( readField( data, 'row_off' ) ?? '' )
+		.split( /\s+/ )
+		.filter( Boolean );
+
+	editor.querySelectorAll( '[name]' ).forEach( ( field ) => {
+		if ( ! off.includes( field.getAttribute( 'name' ) ) ) {
+			return;
+		}
+
+		field.disabled = true;
+
+		const label = field.closest( 'label' );
+
+		if ( label ) {
+			label.style.display = 'none';
+		}
+	} );
+}

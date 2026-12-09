@@ -207,6 +207,32 @@ describe( 'opening Quick Edit', () => {
 		).toBe( 'from the hook' );
 	} );
 
+	test( 'hides a field the row does not have, and does not post it', () => {
+		const off = document.createElement( 'div' );
+
+		off.className = 'row_off';
+		off.textContent = 'note';
+		document.getElementById( 'inline_13' ).append( off );
+		open( '13' );
+
+		const note = quick( '13' ).querySelector( 'textarea[name="note"]' );
+
+		expect( note.disabled ).toBe( true );
+		expect( note.closest( 'label' ).style.display ).toBe( 'none' );
+
+		quick( '13' ).querySelector( '.save' ).click();
+
+		expect( post.calls[ 0 ][ 1 ] ).not.toContain( 'note=' );
+
+		// The next row's editor is whole again.
+		quick( '13' )?.querySelector( '.cancel' )?.click();
+		open( '11' );
+
+		expect(
+			quick( '11' ).querySelector( 'textarea[name="note"]' ).disabled
+		).toBe( false );
+	} );
+
 	test( 'closes any editor already open', () => {
 		open( '11' );
 		open( '13' );

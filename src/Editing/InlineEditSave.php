@@ -205,8 +205,22 @@ final class InlineEditSave {
 		}
 
 		$values = [];
+		$fields = InlineEdit::fields( $table_id, $config, 'quick_edit' );
 
-		foreach ( InlineEdit::fields( $table_id, $config, 'quick_edit' ) as $name => $field ) {
+		// A field only some rows have is not saved on one that does not:
+		// the row is read for it only when a field asks.
+		$row = null;
+		$get = $config['callbacks']['get_item'] ?? null;
+
+		if ( is_callable( $get ) && [] !== array_filter( $fields, static fn( $field ): bool => is_array( $field ) && isset( $field['when'] ) ) ) {
+			$row = $get( $item_id ) ?: null;
+		}
+
+		foreach ( $fields as $name => $field ) {
+			if ( null !== $row && is_array( $field ) && ! InlineEdit::applies( $field, $row ) ) {
+				continue;
+			}
+
 			// The ids now ticked, which may be none at all.
 			if ( InlineChecklist::is( (array) $field ) ) {
 				$ticked = InlineChecklist::submitted( (array) $field, (string) $name, $input );

@@ -189,6 +189,47 @@ final class InlineEdit {
 	}
 
 	/**
+	 * Whether a Quick Edit field is one this row has.
+	 *
+	 * A field's `when` ( $row ): bool says so, for a field only some rows
+	 * use -- a version on the products sold with one. Without `when` every
+	 * row has it. A row without it opens the editor with the field hidden,
+	 * and a value posted for it anyway is not handed to the save.
+	 *
+	 * @param array        $field The field.
+	 * @param object|array $row   The row.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public static function applies( array $field, object|array $row ): bool {
+		$when = $field['when'] ?? null;
+
+		return ! is_callable( $when ) || (bool) $when( $row );
+	}
+
+	/**
+	 * The fields a row does not have, by name.
+	 *
+	 * @param array<string, mixed> $fields The editor's fields.
+	 * @param object|array         $row    The row.
+	 *
+	 * @return array<int, string>
+	 * @since 1.0.0
+	 */
+	public static function not_for( array $fields, object|array $row ): array {
+		$off = [];
+
+		foreach ( $fields as $name => $field ) {
+			if ( is_array( $field ) && ! self::applies( $field, $row ) ) {
+				$off[] = (string) $name;
+			}
+		}
+
+		return $off;
+	}
+
+	/**
 	 * What to call the row's title field.
 	 *
 	 * The primary column's own heading, so the editor says "Product" over a

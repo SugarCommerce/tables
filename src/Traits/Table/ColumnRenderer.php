@@ -427,6 +427,14 @@ trait ColumnRenderer {
                 : (string) Row::get( $item, (string) $name, '' );
         }
 
+        // The Quick Edit fields this row does not have, by name, for the
+        // script to hide and leave unposted. See InlineEdit::applies().
+        $off = $quick ? InlineEdit::not_for( InlineEdit::fields( $this->id, $this->config, 'quick_edit' ), $item ) : [];
+
+        if ( [] !== $off ) {
+            $values['row_off'] = implode( ' ', $off );
+        }
+
         return $checkbox . InlineEdit::inline_data( (int) $id, $title, $values );
     }
 }
