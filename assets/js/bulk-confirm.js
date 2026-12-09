@@ -11,6 +11,10 @@ domReady( () => {
 	const mine = claim( document, own() );
 
 	if ( mine ) {
-		bindBulkConfirm( mine.root, mine.config.actions || {} );
+		bindBulkConfirm(
+			mine.root,
+			mine.config.actions || {},
+			mine.config.words || {}
+		);
 	}
 } );

@@ -165,7 +165,11 @@ nothing:
 It is the `bulk-confirm` script that asks, loaded only for a list with such
 an action (`Support\BulkConfirm`): a bulk action is a form post, with
 nowhere on the server to ask, so the question is a guard against a slip,
-not a check.
+not a check. It asks in the page, with sugarcommerce/fields' dialog
+(bundled at build time, its look `Fields\Dialog::style()`): yes in the
+action's `label`, red for a `delete` or `trash` key or `'danger' => true`
+(`false` turns it off). Too few ticked is said in a warning notice above
+the list.
 
 ## A title with states
 

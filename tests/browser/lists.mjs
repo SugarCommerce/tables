@@ -22,6 +22,13 @@ const reorderCss = readFileSync(
 	'utf8'
 );
 
+// The look of a question asked in the page: sugarcommerce/fields' dialog,
+// from the sibling clone, as Fields\Dialog::style() enqueues it.
+const dialogCss = readFileSync(
+	join( pkg, '../fields/assets/css/dialog.css' ),
+	'utf8'
+);
+
 /**
  * WordPress's dom-ready, api-fetch and a11y, kept to what the scripts use.
  * api-fetch answers at once, or refuses while `window.failSaves` is true;
@@ -65,7 +72,7 @@ export function built( entry, script ) {
 export function screen( body, scripts = '' ) {
 	return `<!doctype html><html><head><meta charset="utf-8">
 	<meta name="viewport" content="width=device-width,initial-scale=1">
-	${ [ ...core, ours, reorderCss ]
+	${ [ ...core, ours, reorderCss, dialogCss ]
 		.map( ( css ) => `<style>${ css }</style>` )
 		.join( '' ) }
 	<script>${ fakes }</script>

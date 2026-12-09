@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Tables\Support;
 
+use SugarCommerce\Fields\Dialog;
 use SugarCommerce\Plugin\Assets;
 use SugarCommerce\Tables\Utils\Runtime;
 
@@ -47,7 +48,7 @@ final class BulkConfirm {
 	 *
 	 * @param array<string, mixed> $config The table's configuration.
 	 *
-	 * @return array<string, array{confirm?: string, min?: int, tooFew?: string}>
+	 * @return array<string, array{confirm?: string, accept?: string, danger?: bool, min?: int, tooFew?: string}>
 	 * @since 1.0.0
 	 */
 	public static function actions( array $config ): array {
@@ -62,6 +63,14 @@ final class BulkConfirm {
 
 			if ( ! empty( $action['confirm'] ) ) {
 				$asks['confirm'] = is_string( $action['confirm'] ) ? $action['confirm'] : __( 'Are you sure?', 'sugarcommerce' );
+
+				// Yes in the action's own words, red for one that takes
+				// something away: a delete or trash, or one that says so.
+				if ( is_string( $action['label'] ?? null ) && '' !== $action['label'] ) {
+					$asks['accept'] = $action['label'];
+				}
+
+				$asks['danger'] = (bool) ( $action['danger'] ?? in_array( (string) $key, [ 'delete', 'trash' ], true ) );
 			}
 
 			if ( (int) ( $action['min'] ?? 0 ) > 1 ) {
@@ -99,6 +108,16 @@ final class BulkConfirm {
 		$handle = Runtime::handle( 'bulk-confirm' );
 
 		Assets::enqueue_built_script( $handle, __FILE__, 'bulk-confirm' );
-		ScriptConfig::attach( $handle, [ 'actions' => $actions ] );
+		ScriptConfig::attach(
+			$handle,
+			[
+				'actions' => $actions,
+				'words'   => [ 'cancel' => __( 'Cancel', 'sugarcommerce' ) ],
+			]
+		);
+
+		// The look of the question: sugarcommerce/fields' dialog, which the
+		// script carries.
+		wp_enqueue_style( Dialog::style() );
 	}
 }

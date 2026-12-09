@@ -2,7 +2,14 @@
  * Asking before a bulk action runs (Support\BulkConfirm): its `confirm`,
  * with how many rows are ticked and the first one's name, and its `min`,
  * the fewest it can be applied to.
+ *
+ * The question is asked in the page, with sugarcommerce/fields' dialog
+ * (bundled from the sibling package at build time): yes in the action's
+ * own words, red for one that takes something away. Too few ticked is
+ * said in a notice above the list, not a box that stops the page.
  */
+
+import { ask as askInPage } from '../../../../fields/assets/js/dialog/ask.js';
 
 import { fill } from '../lib/text';
 
@@ -51,22 +58,60 @@ export function decide( action, ticked ) {
 }
 
 /**
- * Ask on the list's form as its Apply buttons are pressed.
+ * Say why nothing was sent, in a warning notice above the list: one at a
+ * time, the newest in place of the last.
  *
- * @param {Element} root    The screen.
- * @param {Object}  actions The bulk actions that ask, by key.
- * @param {Window}  win     Where alert() and confirm() are.
+ * @param {Element} form The list's form.
+ * @param {string}  text What to say.
+ * @return {Element} The notice.
  */
-export function bindBulkConfirm( root, actions, win = window ) {
+export function tell( form, text ) {
+	const doc = form.ownerDocument;
+	const old = doc.querySelector( '.sugarcommerce-bulk-notice' );
+	const notice = doc.createElement( 'div' );
+	const words = doc.createElement( 'p' );
+
+	notice.className = 'notice notice-warning inline sugarcommerce-bulk-notice';
+	notice.setAttribute( 'role', 'alert' );
+	words.textContent = text;
+	notice.append( words );
+
+	if ( old ) {
+		old.replaceWith( notice );
+	} else {
+		form.before( notice );
+	}
+
+	return notice;
+}
+
+/**
+ * Ask on the list's form as its Apply buttons are pressed: the form waits
+ * for yes, and is then sent with the Apply that was pressed.
+ *
+ * @param {Element}  root    The screen.
+ * @param {Object}   actions The bulk actions that ask, by key: `confirm`, `min`, `tooFew`, `accept`, `danger`.
+ * @param {Object}   words   The copy's words: `cancel`.
+ * @param {Function} ask     Asks a question (the dialog's ask()): a promise of yes or no.
+ */
+export function bindBulkConfirm( root, actions, words = {}, ask = askInPage ) {
 	const list = root.querySelector( '#the-list' );
 	const form = list ? list.closest( 'form' ) : null;
+	let answered = false;
 
 	if ( ! form ) {
 		return;
 	}
 
-	form.addEventListener( 'submit', ( event ) => {
+	form.addEventListener( 'submit', async ( event ) => {
 		const pressed = event.submitter;
+
+		// The send that follows yes.
+		if ( answered ) {
+			answered = false;
+
+			return;
+		}
 
 		if (
 			! pressed ||
@@ -85,22 +130,37 @@ export function bindBulkConfirm( root, actions, win = window ) {
 
 			return box && box.checked;
 		} );
-		const answer = decide( actions[ picker ? picker.value : '' ], ticked );
+		const action = actions[ picker ? picker.value : '' ];
+		const answer = decide( action, ticked );
 
 		if ( ! answer ) {
 			return;
 		}
 
-		if ( 'tell' in answer ) {
-			event.preventDefault();
+		event.preventDefault();
 
-			win.alert( answer.tell );
+		if ( 'tell' in answer ) {
+			tell( form, answer.tell );
 
 			return;
 		}
 
-		if ( ! win.confirm( answer.ask ) ) {
-			event.preventDefault();
+		const chosen = picker ? picker.selectedOptions[ 0 ] : null;
+		const yes = await ask( {
+			title: answer.ask,
+			accept:
+				action.accept ||
+				( chosen ? chosen.textContent.trim() : '' ) ||
+				undefined,
+			cancel: words.cancel,
+			danger: Boolean( action.danger ),
+		} );
+
+		if ( ! yes ) {
+			return;
 		}
+
+		answered = true;
+		form.requestSubmit( pressed );
 	} );
 }

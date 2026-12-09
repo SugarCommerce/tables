@@ -1,9 +1,11 @@
 /**
  * A bulk action that asks first, in a real browser: Apply with too few
- * rows ticked says so and sends nothing; with enough it asks, with the
- * count and the top row's name, and sends only when the answer is yes,
- * from the bottom Apply as from the top; an action that asks nothing is
- * sent at once. The list and the settings are drawn by the package
+ * rows ticked says so in a notice and sends nothing; with enough it asks
+ * in the page (sugarcommerce/fields' dialog), with the count and the top
+ * row's name and yes in the action's words, and sends only when the
+ * answer is yes, from the bottom Apply as from the top; Escape is no; an
+ * action that asks nothing is sent at once. The browser's own boxes are
+ * never shown. The list and the settings are drawn by the package
  * (lists.php), the script is the build.
  *
  * Run:
@@ -49,15 +51,15 @@ const page = screen(
 );
 
 /**
- * Open the list, keeping each form post it sends and each dialog it shows.
+ * Open the list, keeping each form post it sends and each box the browser
+ * itself shows (there should be none).
  *
  * @param {import('@playwright/test').Page} browser The page.
- * @param {boolean}                         accept  The answer to a question.
- * @return {Promise<{sent: string[], dialogs: Object[]}>} What happened.
+ * @return {Promise<{sent: string[], boxes: Object[]}>} What happened.
  */
-async function open( browser, accept = true ) {
+async function open( browser ) {
 	const sent = [];
-	const dialogs = [];
+	const boxes = [];
 
 	await browser.route( `${ SITE }**`, ( route ) => {
 		const request = route.request();
@@ -71,15 +73,15 @@ async function open( browser, accept = true ) {
 		return route.fulfill( { contentType: 'text/html', body: page } );
 	} );
 
-	browser.on( 'dialog', ( dialog ) => {
-		dialogs.push( { type: dialog.type(), message: dialog.message() } );
+	browser.on( 'dialog', ( box ) => {
+		boxes.push( { type: box.type(), message: box.message() } );
 
-		return accept ? dialog.accept() : dialog.dismiss();
+		return box.dismiss();
 	} );
 
 	await browser.goto( SITE );
 
-	return { sent, dialogs };
+	return { sent, boxes };
 }
 
 /**
@@ -94,56 +96,92 @@ async function tick( browser, names ) {
 	}
 }
 
-test( 'too few ticked: says why and sends nothing', async ( {
+/**
+ * The question asked in the page.
+ *
+ * @param {import('@playwright/test').Page} browser The page.
+ * @return {import('@playwright/test').Locator} The dialog.
+ */
+const question = ( browser ) =>
+	browser.locator( 'dialog.sugarcommerce-dialog[open]' );
+
+test( 'too few ticked: says why in a notice and sends nothing', async ( {
 	page: browser,
 } ) => {
-	const { sent, dialogs } = await open( browser );
+	const { sent, boxes } = await open( browser );
 
 	await tick( browser, [ 'Bass' ] );
 	await browser.locator( 'select[name="action"]' ).selectOption( 'merge' );
 	await browser.locator( '#doaction' ).click();
 
-	await expect.poll( () => dialogs.length ).toBe( 1 );
-	expect( dialogs[ 0 ] ).toEqual( {
-		type: 'alert',
-		message: 'Tick two or more collections to merge them.',
-	} );
+	await expect( browser.locator( '.sugarcommerce-bulk-notice' ) ).toHaveText(
+		'Tick two or more collections to merge them.'
+	);
+	await expect( question( browser ) ).toHaveCount( 0 );
 	await browser.waitForTimeout( 300 );
 	expect( sent ).toEqual( [] );
+	expect( boxes ).toEqual( [] );
 	await expect( browser.locator( '#the-list' ) ).toBeVisible();
 } );
 
 test( 'asks with the count and the top row, and No sends nothing', async ( {
 	page: browser,
 } ) => {
-	const { sent, dialogs } = await open( browser, false );
+	const { sent, boxes } = await open( browser );
 
 	await tick( browser, [ 'Keys', 'Bass' ] );
 	await browser.locator( 'select[name="action"]' ).selectOption( 'merge' );
 	await browser.locator( '#doaction' ).click();
 
-	await expect.poll( () => dialogs.length ).toBe( 1 );
-	expect( dialogs[ 0 ] ).toEqual( {
-		type: 'confirm',
-		message: 'Merge the 2 ticked collections into “Bass”?',
-	} );
+	await expect( question( browser ).locator( 'h2' ) ).toHaveText(
+		'Merge the 2 ticked collections into “Bass”?'
+	);
+	await expect(
+		question( browser ).locator( '.sugarcommerce-dialog__accept' )
+	).toHaveText( 'Merge into the first ticked' );
+	await question( browser )
+		.locator( '.sugarcommerce-dialog__cancel' )
+		.click();
+	await expect( question( browser ) ).toHaveCount( 0 );
+
+	// Escape is no as well.
+	await browser.locator( '#doaction' ).click();
+	await expect( question( browser ) ).toHaveCount( 1 );
+	await browser.keyboard.press( 'Escape' );
+	await expect( question( browser ) ).toHaveCount( 0 );
+
 	await browser.waitForTimeout( 300 );
 	expect( sent ).toEqual( [] );
+	expect( boxes ).toEqual( [] );
 } );
 
 test( 'Yes, from the bottom Apply, sends the form', async ( {
 	page: browser,
 } ) => {
-	const { sent, dialogs } = await open( browser, true );
+	const { sent, boxes } = await open( browser );
 
 	await tick( browser, [ 'Drums' ] );
 	await browser.locator( 'select[name="action2"]' ).selectOption( 'delete' );
 	await browser.locator( '#doaction2' ).click();
 
+	const accept = question( browser ).locator(
+		'.sugarcommerce-dialog__accept'
+	);
+
+	await expect( question( browser ).locator( 'h2' ) ).toHaveText(
+		'Are you sure?'
+	);
+	await expect( accept ).toHaveText( 'Delete' );
+	await expect( accept ).toHaveClass( /is-destructive/ );
+
+	// A delete: the focus starts on the answer that loses nothing.
+	await expect(
+		question( browser ).locator( '.sugarcommerce-dialog__cancel' )
+	).toBeFocused();
+	await accept.click();
+
 	await expect.poll( () => sent.length ).toBe( 1 );
-	expect( dialogs ).toEqual( [
-		{ type: 'confirm', message: 'Are you sure?' },
-	] );
+	expect( boxes ).toEqual( [] );
 	expect( sent[ 0 ] ).toContain( 'action2=delete' );
 	expect( sent[ 0 ] ).toContain( 'ids%5B%5D=11' );
 } );
@@ -151,7 +189,7 @@ test( 'Yes, from the bottom Apply, sends the form', async ( {
 test( 'an action that asks nothing is sent at once', async ( {
 	page: browser,
 } ) => {
-	const { sent, dialogs } = await open( browser );
+	const { sent, boxes } = await open( browser );
 
 	await tick( browser, [ 'Keys' ] );
 	await browser.locator( 'select[name="action"]' ).selectOption( 'archive' );
@@ -159,6 +197,7 @@ test( 'an action that asks nothing is sent at once', async ( {
 	await browser.locator( '#doaction' ).press( 'Enter' );
 
 	await expect.poll( () => sent.length ).toBe( 1 );
-	expect( dialogs ).toEqual( [] );
+	await expect( question( browser ) ).toHaveCount( 0 );
+	expect( boxes ).toEqual( [] );
 	expect( sent[ 0 ] ).toContain( 'action=archive' );
 } );

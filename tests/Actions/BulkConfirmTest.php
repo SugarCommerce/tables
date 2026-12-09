@@ -62,10 +62,16 @@ final class BulkConfirmTest extends TestCase {
 			[
 				'merge'  => [
 					'confirm' => 'Merge the %1$s ticked into “%2$s”?',
+					'accept'  => 'Merge into the first ticked',
+					'danger'  => false,
 					'min'     => 2,
 					'tooFew'  => 'Tick two or more to merge them.',
 				],
-				'delete' => [ 'confirm' => 'Are you sure?' ],
+				'delete' => [
+					'confirm' => 'Are you sure?',
+					'accept'  => 'Delete',
+					'danger'  => true,
+				],
 				'export' => [
 					'min'    => 3,
 					'tooFew' => 'Tick at least 3 to do this.',
@@ -80,6 +86,26 @@ final class BulkConfirmTest extends TestCase {
 
 		$this->assertContains( 'sugarcommerce-tables-bulk-confirm', $GLOBALS['rt_enqueued_scripts'] ?? [] );
 		$this->assertSame( 2, rt_script_config( 'sugarcommerce-tables-bulk-confirm' )['actions']['merge']['min'] ?? null );
+		$this->assertSame( 'Cancel', rt_script_config( 'sugarcommerce-tables-bulk-confirm' )['words']['cancel'] ?? null );
+	}
+
+	/**
+	 * A delete that says otherwise is not red; a merge that says so is.
+	 */
+	public function test_red_is_a_delete_or_trash_unless_the_action_says(): void {
+		$actions = BulkConfirm::actions(
+			[
+				'bulk_actions' => [
+					'trash' => [ 'label' => 'Bin', 'confirm' => true ],
+					'merge' => [ 'label' => 'Merge', 'confirm' => true, 'danger' => true ],
+					'delete' => [ 'label' => 'Delete', 'confirm' => true, 'danger' => false ],
+				],
+			]
+		);
+
+		$this->assertTrue( $actions['trash']['danger'] );
+		$this->assertTrue( $actions['merge']['danger'] );
+		$this->assertFalse( $actions['delete']['danger'] );
 	}
 
 	public function test_a_list_that_asks_nothing_loads_nothing(): void {
