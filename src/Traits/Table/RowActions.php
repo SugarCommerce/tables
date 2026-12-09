@@ -226,13 +226,22 @@ trait RowActions {
 
             // Asked in the page, whose yes answers on the way out; the
             // server asks again of a request without it. See Confirm.
-            $attrs .= Confirm::attributes( Confirm::question( $action['confirm'] ?? '', $item ), true, Confirm::danger( $action, $key ) );
-
             // Dynamic label
             $label = $action['label'] ?? ucfirst( $key );
             if ( is_callable( $label ) ) {
                 $label = call_user_func( $label, $item );
             }
+
+            // An action with `fields` asks for them in the same dialog, its
+            // question the `confirm` or else the action's own label.
+            $fields = Confirm::fields_for( $action['fields'] ?? [], $item );
+            $asks   = Confirm::question( $action['confirm'] ?? '', $item );
+
+            if ( '' === $asks && [] !== $fields ) {
+                $asks = (string) $label;
+            }
+
+            $attrs .= Confirm::attributes( $asks, true, Confirm::danger( $action, $key ), $fields );
 
             return sprintf(
                     '<a href="%s" class="%s"%s>%s</a>',

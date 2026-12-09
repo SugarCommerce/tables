@@ -5,7 +5,11 @@
 
 import { expect, test } from 'vitest';
 
-import { questionFor, withAnswer } from '../../assets/js/row-confirm/question';
+import {
+	questionFor,
+	withAnswer,
+	withValues,
+} from '../../assets/js/row-confirm/question';
 
 /**
  * A link as Confirm::attributes() draws one.
@@ -61,4 +65,38 @@ test( 'the answer goes in once, before a fragment', () => {
 	expect( withAnswer( '/x?confirmed=1', 'confirmed' ) ).toBe(
 		'/x?confirmed=1'
 	);
+} );
+
+test( 'a link with fields asks for them, and yes carries what was typed', () => {
+	const fields = [
+		{ name: 'note', label: 'Why', type: 'text', value: '', required: true },
+	];
+	const reject = link(
+		`data-sugarcommerce-confirm="Reject Kit?" data-sugarcommerce-confirm-answer="confirmed" data-sugarcommerce-confirm-fields='${ JSON.stringify(
+			fields
+		) }' data-sugarcommerce-confirm-into="answers"`
+	);
+	const asked = questionFor( reject );
+
+	expect( asked.fields ).toEqual( fields );
+	asked.onAccept( reject, { note: 'Out of date & torn' } );
+	expect( reject.getAttribute( 'href' ) ).toBe(
+		'/wp-admin/admin.php?page=o&action=refund&item=5&confirmed=1&answers%5Bnote%5D=Out%20of%20date%20%26%20torn'
+	);
+
+	expect(
+		questionFor(
+			link(
+				'data-sugarcommerce-confirm="Go?" data-sugarcommerce-confirm-fields="nope"'
+			)
+		).fields
+	).toBeUndefined();
+} );
+
+test( 'values replace those already in the address', () => {
+	expect(
+		withValues( '/x?a=1&answers%5Bnote%5D=old#top', 'answers', {
+			note: 'new',
+		} )
+	).toBe( '/x?a=1&answers%5Bnote%5D=new#top' );
 } );

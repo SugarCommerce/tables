@@ -234,19 +234,27 @@ trait ActionProcessing {
 
         // Asked first, when it says it asks: answered in the link's dialog,
         // or here on a page of its own. See Confirm.
-        if ( ! empty( $action_config['confirm'] ) && ! Confirm::given() ) {
+        // What it asks for as well: answered in the same dialog, or on the
+        // page of its own when one that must be filled in was not.
+        $declared = $action_config['fields'] ?? [];
+        $answers  = Confirm::answers( $declared );
+
+        if ( ( ! empty( $action_config['confirm'] ) || [] !== $answers ) && ( ! Confirm::given() || ! Confirm::complete( $declared, $answers ) ) ) {
             $label = $action_config['label'] ?? ucfirst( $action );
             $item  = self::row( $config, $item_id );
+            $label = (string) ( is_callable( $label ) ? call_user_func( $label, $item ) : $label );
+            $asks  = Confirm::question( $action_config['confirm'] ?? '', $item );
 
             Confirm::ask(
-                Confirm::question( $action_config['confirm'], $item ),
-                (string) ( is_callable( $label ) ? call_user_func( $label, $item ) : $label ),
+                '' === $asks ? $label : $asks,
+                $label,
                 self::get_clean_base_url( $config ),
                 [
 					'action'   => $action,
 					'item'     => (string) $item_id,
 					'_wpnonce' => $nonce,
-                ]
+                ],
+                Confirm::fields_for( $declared, $item )
             );
 
             return;
@@ -258,8 +266,8 @@ trait ActionProcessing {
 
         Outcome::reset();
 
-        // Call the handler
-        $result = call_user_func( $action_config['handler'], $item_id, $config );
+        // Call the handler. What was typed comes third, for an action that asked for it.
+        $result = call_user_func( $action_config['handler'], $item_id, $config, $answers );
 
         // Build redirect URL with result
         $redirect_url = self::get_clean_base_url( $config );

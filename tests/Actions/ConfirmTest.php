@@ -269,4 +269,114 @@ final class ConfirmTest extends TestCase {
 		$this->assertStringContainsString( ">Resend\u{00A0}receipt</a>", $html );
 		$this->assertStringContainsString( ">Delete\u{00A0}for\u{00A0}good</a>", $html );
 	}
+
+	/**
+	 * A table whose Reject asks for a reason and an optional date, and
+	 * hands what was typed to its handler.
+	 *
+	 * @param array<int, array<string, string>> $got Filled with what each run was handed.
+	 *
+	 * @return void
+	 */
+	private function register_reject( ?array &$got = null ): void {
+		$got  = [];
+		$rows = [ 5 => (object) [ 'id' => 5, 'name' => 'Kit', 'test' => false ] ];
+
+		Tables::register(
+			'demo',
+			[
+				'menu_slug'   => 'demo',
+				'labels'      => [ 'singular' => 'item', 'plural' => 'items' ],
+				'columns'     => [ 'name' => 'Name' ],
+				'row_actions' => [
+					'reject' => [
+						'label'   => 'Reject',
+						'fields'  => [
+							'note'  => [ 'label' => 'Why', 'type' => 'textarea', 'required' => true, 'value' => static fn( object $row ): string => "About {$row->name}" ],
+							'until' => [ 'label' => 'Until', 'type' => 'date', 'description' => 'Empty for never.' ],
+							'kind'  => [ 'label' => 'Kind', 'options' => [ 'a' => 'A', 'b' => 'B' ] ],
+						],
+						'handler' => function ( int $id, array $config, array $answers ) use ( &$got ) {
+							$got[] = $answers;
+
+							return true;
+						},
+					],
+				],
+				'callbacks'   => [
+					'get_items' => static fn() => array_values( $rows ),
+					'get_item'  => static fn( int $id ) => $rows[ $id ] ?? null,
+				],
+			]
+		);
+	}
+
+	/**
+	 * The link carries its boxes for the dialog, its question the label
+	 * when it names none, and a starting value worked out for the row.
+	 */
+	public function test_an_action_with_fields_carries_them_on_its_link(): void {
+		$this->register_reject();
+
+		$html = $this->actions( 5 );
+
+		$this->assertStringContainsString( 'data-sugarcommerce-confirm="Reject"', $html );
+		$this->assertStringContainsString( 'data-sugarcommerce-confirm-into="answers"', $html );
+		$this->assertSame( 1, preg_match( '/data-sugarcommerce-confirm-fields="([^"]*)"/', $html, $match ) );
+
+		$fields = json_decode( html_entity_decode( $match[1], ENT_QUOTES ), true );
+
+		$this->assertSame( [ 'note', 'until', 'kind' ], array_column( $fields, 'name' ) );
+		$this->assertSame( 'About Kit', $fields[0]['value'] );
+		$this->assertTrue( $fields[0]['multiline'] );
+		$this->assertTrue( $fields[0]['required'] );
+		$this->assertSame( 'date', $fields[1]['type'] );
+		$this->assertSame( 'Empty for never.', $fields[1]['description'] );
+		$this->assertSame( [ [ 'value' => 'a', 'label' => 'A' ], [ 'value' => 'b', 'label' => 'B' ] ], $fields[2]['options'] );
+	}
+
+	/**
+	 * Without the answer, or without a box that must be filled in, the
+	 * server asks on a page of its own: a form that sends the list's
+	 * address, the action and the boxes.
+	 */
+	public function test_without_what_it_asks_for_it_asks_on_a_form(): void {
+		$this->register_reject( $got );
+
+		$asked = $this->follow( 'reject', 5 );
+
+		$this->assertStringStartsWith( 'asked:<p>Reject</p><form method="get"', $asked );
+		$this->assertStringContainsString( '<input type="hidden" name="action" value="reject" />', $asked );
+		$this->assertStringContainsString( '<input type="hidden" name="confirmed" value="1" />', $asked );
+		$this->assertStringContainsString( '<input type="hidden" name="page" value="demo" />', $asked );
+		$this->assertStringContainsString( 'name="answers[note]" rows="3" class="large-text" required>About Kit</textarea>', $asked );
+		$this->assertStringContainsString( 'name="answers[until]" type="date"', $asked );
+
+		$again = $this->follow( 'reject', 5, [ 'confirmed' => '1', 'answers' => [ 'note' => '  ' ] ] );
+
+		$this->assertStringStartsWith( 'asked:', $again, 'A required box left empty is asked again.' );
+		$this->assertSame( [], $got );
+	}
+
+	/**
+	 * Answered, the handler is handed each value cleaned for its type.
+	 */
+	public function test_what_was_typed_reaches_the_handler_cleaned(): void {
+		$this->register_reject( $got );
+
+		$this->follow(
+			'reject',
+			5,
+			[
+				'confirmed' => '1',
+				'answers'   => [ 'note' => "Torn\nand <b>late</b>", 'until' => '2027-02-30', 'kind' => 'z', 'extra' => 'x' ],
+			]
+		);
+
+		$this->assertSame( [ [ 'note' => "Torn\nand late", 'until' => '', 'kind' => '' ] ], $got );
+
+		$this->follow( 'reject', 5, [ 'confirmed' => '1', 'answers' => [ 'note' => 'Late', 'until' => '2027-02-28', 'kind' => 'b' ] ] );
+
+		$this->assertSame( [ 'note' => 'Late', 'until' => '2027-02-28', 'kind' => 'b' ], $got[1] );
+	}
 }

@@ -141,6 +141,36 @@ source -- is asked the same question on a page of its own, with the action
 as a button and a way back to the list. The nonce is what stops a forged
 request; this stops a slip.
 
+## A row action that asks for something
+
+A handler action with `fields` asks for them in the same dialog -- a
+reason, a date, a number -- and hands what was typed to its handler, third
+after the id and the table's config. Its question is its `confirm`, or its
+label when it has none:
+
+```php
+'row_actions' => [
+	'approve' => [
+		'label'   => __( 'Approve', 'my-plugin' ),
+		'fields'  => [
+			'expires' => [ 'label' => __( 'Expires', 'my-plugin' ), 'type' => 'date', 'description' => __( 'Leave empty for never.', 'my-plugin' ) ],
+			'number'  => [ 'label' => __( 'Certificate number', 'my-plugin' ), 'required' => true, 'value' => static fn( $row ): string => $row->number ],
+		],
+		'handler' => static fn( int $id, array $config, array $answers ) => my_plugin_approve( $id, $answers['expires'], $answers['number'] ),
+	],
+],
+```
+
+A field takes `label`, `type` (`text`, `date`, `number`, `email`,
+`textarea`), `required`, `placeholder`, `description`, `min`, `options`
+(value => label, a select) and `value` (a string, or a callable given the
+row). The dialog is sugarcommerce/fields' `askForm()`; yes carries the
+values in the link as `answers[name]`, and the server cleans each for its
+type -- a date is a real `Y-m-d` or nothing, a choice one of its options
+or nothing -- before the handler sees it. A request without the answer, or
+with a required box empty, is asked again on a page of its own: a form
+with the same boxes.
+
 ## A bulk action that asks first
 
 A bulk action with `confirm` asks as Apply is pressed -- `%1$s` (or a bare
