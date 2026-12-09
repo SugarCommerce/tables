@@ -973,6 +973,22 @@ add_action( 'sugarcommerce_table_bulk_edit_{table_id}', function ( array $ids, a
 }, 10, 2 );
 ```
 
+### A field for one row only
+
+A text box in the bulk row would give every ticked row the same name, slug or
+version, and an empty one cannot say "no change". Mark such a field
+`'bulk' => false`: Quick Edit has it, and the bulk row neither draws it nor
+saves it when it is posted anyway.
+
+```php
+'quick_edit' => [
+	'slug' => [
+		'label' => __( 'Slug', 'my-plugin' ),
+		'bulk'  => false,
+	],
+],
+```
+
 ### A checklist
 
 A field with `'type' => 'checklist'` is core's category checklist: the

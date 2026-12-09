@@ -134,6 +134,12 @@ final class InlineEdit {
 	 * these all become" -- so a table that declares one gets the other unless
 	 * it says otherwise.
 	 *
+	 * A field marked `'bulk' => false` is one row's alone -- a name, a
+	 * slug, a version -- and is left out of the bulk row: a box there
+	 * would set every ticked row to the same thing, and an empty one
+	 * cannot say "no change". Its absence is decided here, before the
+	 * filter, so the bulk row neither draws nor saves it.
+	 *
 	 * @param string $table_id The table id.
 	 * @param array  $config   Table configuration.
 	 * @param string $which    'quick_edit' or 'bulk_edit'.
@@ -146,6 +152,13 @@ final class InlineEdit {
 
 		if ( [] === $fields ) {
 			$fields = $config[ 'quick_edit' === $which ? 'bulk_edit' : 'quick_edit' ] ?? [];
+		}
+
+		if ( 'bulk_edit' === $which ) {
+			$fields = array_filter(
+				(array) $fields,
+				static fn( $field ): bool => ! is_array( $field ) || false !== ( $field['bulk'] ?? true )
+			);
 		}
 
 		/**
