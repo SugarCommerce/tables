@@ -90,4 +90,37 @@ final class RowOrderTest extends TestCase {
 	public function test_a_list_without_keeps_its_order_and_delete_last(): void {
 		$this->assertSame( [ 'view', 'edit', 'duplicate', 'delete' ], $this->order( [] ) );
 	}
+
+	public function test_a_row_with_no_actions_still_opens_on_a_phone(): void {
+		$row = (object) [
+			'id'   => 5,
+			'name' => 'Kit',
+		];
+
+		Tables::register(
+			'bare_demo',
+			[
+				'menu_slug'   => 'bare_demo',
+				'columns'     => [ 'name' => 'Name' ],
+				'row_actions' => [
+					'only_some' => [
+						'label'     => 'Only some',
+						'url'       => 'https://example.org/x',
+						'condition' => static fn(): bool => false,
+					],
+				],
+				'callbacks'   => [
+					'get_items' => static fn() => [ $row ],
+				],
+			]
+		);
+
+		$table  = new Table( 'bare_demo', (array) Tables::get_table( 'bare_demo' ) );
+		$method = new \ReflectionMethod( $table, 'handle_row_actions' );
+		$html   = (string) $method->invoke( $table, $row, 'name', 'name' );
+
+		$this->assertStringContainsString( '<button type="button" class="toggle-row">', $html );
+		$this->assertStringNotContainsString( 'row-actions', $html );
+		$this->assertSame( '', (string) $method->invoke( $table, $row, 'other', 'name' ), 'Only the primary column.' );
+	}
 }

@@ -113,7 +113,26 @@ trait RowActions {
 
         // What a lit row is, for whoever cannot see its colour: read aloud
         // in the row's first cell, after its content. See Seen\Highlights.
-        return Highlights::announce( $this->id, $item ) . $this->row_actions( $actions );
+        // Core draws the button that opens a row on a phone inside
+        // row_actions(), and draws nothing at all for a row without any --
+        // so on a phone such a row showed its first column and no way to
+        // see the rest. A row with nothing to do still gets the button.
+        $links = [] === $actions ? self::toggle_button() : $this->row_actions( $actions );
+
+        return Highlights::announce( $this->id, $item ) . $links;
+    }
+
+    /**
+     * Core's button that opens a row's other columns on a phone, as
+     * WP_List_Table::row_actions() draws it.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    private static function toggle_button(): string {
+        return '<button type="button" class="toggle-row"><span class="screen-reader-text">'
+                . esc_html__( 'Show more details', 'sugarcommerce' )
+                . '</span></button>';
     }
 
     /**
