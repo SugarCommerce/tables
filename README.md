@@ -131,7 +131,10 @@ callable given the row, so the question can name it:
 ],
 ```
 
-The link asks in the browser's dialog, and its OK adds `confirmed=1` on
+The link asks in the page, with sugarcommerce/fields' dialog (the
+`row-confirm` script, loaded with the first link that asks): yes in the
+link's own words, red for a `delete` or `trash` action or one with
+`'danger' => true` (`false` turns it off), and yes adds `confirmed=1` on
 the way out. The server will not run the action without it: a request
 that arrives without the answer -- no script, a link copied from the
 source -- is asked the same question on a page of its own, with the action

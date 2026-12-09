@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Tables\Tests\Actions;
 
 use SugarCommerce\Tables\Outcome;
+use SugarCommerce\Tables\Support\Confirm;
 use SugarCommerce\Tables\Table;
 use SugarCommerce\Tables\Tables;
 use PHPUnit\Framework\TestCase;
@@ -141,16 +142,34 @@ final class ConfirmTest extends TestCase {
 	}
 
 	/**
-	 * The link asks, by the row's name, and answers on the way out; it
-	 * carries no answer itself.
+	 * The link asks, by the row's name, in the page (the row-confirm
+	 * script), and its yes answers on the way out; it carries no answer
+	 * itself, and no onclick for the browser to ask with.
 	 */
 	public function test_the_link_asks_and_carries_no_answer(): void {
 		$this->register();
 
 		$html = $this->actions( 5 );
 
-		$this->assertMatchesRegularExpression( '/<a href="[^"]*action=refund[^"]*" class="" onclick="if\(!window\.confirm\(\'Refund Kit\?\'\)\)\{return false;\}this\.href\+=\'&amp;confirmed=1\';">Refund<\/a>/', $html );
-		$this->assertStringNotContainsString( 'confirmed=1"', $html );
+		$this->assertMatchesRegularExpression( '/<a href="[^"]*action=refund[^"]*" class="" data-sugarcommerce-confirm="Refund Kit\?" data-sugarcommerce-confirm-answer="confirmed">Refund<\/a>/', $html );
+		$this->assertStringNotContainsString( 'confirmed=1', $html );
+		$this->assertStringNotContainsString( 'onclick', $html );
+		$this->assertContains( 'sugarcommerce-tables-row-confirm', $GLOBALS['rt_enqueued_scripts'] ?? [] );
+	}
+
+	/**
+	 * Red for an action that takes something away: a delete or trash key,
+	 * or one that says so; not for one that says it does not.
+	 */
+	public function test_red_is_for_taking_away(): void {
+		$this->assertTrue( Confirm::danger( [], 'delete' ) );
+		$this->assertTrue( Confirm::danger( [], 'trash' ) );
+		$this->assertTrue( Confirm::danger( [ 'danger' => true ], 'refund' ) );
+		$this->assertFalse( Confirm::danger( [], 'refund' ) );
+		$this->assertFalse( Confirm::danger( [ 'danger' => false ], 'delete' ) );
+		$this->assertStringContainsString( ' data-sugarcommerce-confirm-danger="1"', Confirm::attributes( 'Gone?', true, true ) );
+		$this->assertStringNotContainsString( 'answer', Confirm::attributes( 'Leave?', false ) );
+		$this->assertSame( '', Confirm::attributes( '' ) );
 	}
 
 	/**
@@ -188,7 +207,7 @@ final class ConfirmTest extends TestCase {
 
 		$html = $this->actions( 6 );
 
-		$this->assertStringContainsString( 'class="delete-link" onclick="if(!window.confirm(\'Delete the test Pad?\'))', $html );
+		$this->assertStringContainsString( 'class="delete-link" data-sugarcommerce-confirm="Delete the test Pad?" data-sugarcommerce-confirm-answer="confirmed" data-sugarcommerce-confirm-danger="1"', $html );
 		$this->assertSame( 1, substr_count( $html, 'action=delete' ) );
 	}
 

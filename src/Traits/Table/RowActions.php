@@ -224,9 +224,9 @@ trait RowActions {
             $class = $action['class'] ?? '';
             $attrs = '';
 
-            // Asked in a dialog, whose OK answers on the way out; the
+            // Asked in the page, whose yes answers on the way out; the
             // server asks again of a request without it. See Confirm.
-            $attrs .= Confirm::onclick( Confirm::question( $action['confirm'] ?? '', $item ) );
+            $attrs .= Confirm::attributes( Confirm::question( $action['confirm'] ?? '', $item ), true, Confirm::danger( $action, $key ) );
 
             // Dynamic label
             $label = $action['label'] ?? ucfirst( $key );
@@ -252,13 +252,8 @@ trait RowActions {
             $class = $action['class'] ?? '';
             $attrs = '';
 
-            // Confirmation dialog
-            if ( ! empty( $action['confirm'] ) ) {
-                $confirm_msg = is_string( $action['confirm'] )
-                        ? $action['confirm']
-                        : __( 'Are you sure?', 'sugarcommerce' );
-                $attrs       .= sprintf( ' onclick="return confirm(\'%s\')"', esc_js( $confirm_msg ) );
-            }
+            // Asked in the page; a link to somewhere else carries no answer.
+            $attrs .= Confirm::attributes( Confirm::question( $action['confirm'] ?? '', $item ), false, Confirm::danger( $action, $key ) );
 
             return sprintf(
                     '<a href="%s" class="%s"%s>%s</a>',
@@ -352,19 +347,14 @@ trait RowActions {
                 $singular
         );
 
-        if ( '' !== $question ) {
-            return sprintf(
-                    '<a href="%s" class="delete-link"%s>%s</a>',
-                    esc_url( $delete_url ),
-                    Confirm::onclick( $question ),
-                    esc_html( self::unbroken( '' !== $label ? $label : __( 'Delete', 'sugarcommerce' ) ) )
-            );
-        }
-
+        // A declared delete's question is asked again by the server without
+        // the answer; the stock one is asked in the page only, as it was.
         return sprintf(
-                '<a href="%s" class="delete-link" onclick="return confirm(\'%s\')">%s</a>',
+                '<a href="%s" class="delete-link"%s>%s</a>',
                 esc_url( $delete_url ),
-                esc_js( $confirm_message ),
+                '' !== $question
+                        ? Confirm::attributes( $question, true, true )
+                        : Confirm::attributes( $confirm_message, false, true ),
                 esc_html( self::unbroken( '' !== $label ? $label : __( 'Delete', 'sugarcommerce' ) ) )
         );
     }
