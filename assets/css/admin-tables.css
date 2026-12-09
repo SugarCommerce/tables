@@ -591,6 +591,14 @@ a.column-term:hover {
 	overflow-wrap: anywhere;
 }
 
+/* Each field on a line of its own. Core floats a field's title, and a
+   select is shorter than the title's line, so the next field's title rode
+   up beside it: "Status [Active] Featured [No]" on one line, the field
+   after that indented. A label holds its own float. */
+.inline-edit-row fieldset label {
+	display: flow-root;
+}
+
 /* ==========================================================================
    Column Footers
    A figure for the whole view, in the bottom navigation after the bulk
